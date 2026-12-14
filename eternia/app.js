@@ -1,5 +1,5 @@
-import { categories, worlds, sources, stages } from './data.js';
-import { createProgress, readEdition, saveEdition, readTypeFilters, saveTypeFilters } from './progress.js';
+import { categories, worlds, sources, stages } from './data.js?v=subgoals-1';
+import { createProgress, readEdition, saveEdition, readTypeFilters, saveTypeFilters } from './progress.js?v=subgoals-1';
 import { initializeBookTabs } from './books.js';
 import { availableIn, editionNames, editionText, routeInEdition } from './editions.js';
 import { skitCode } from './skit-catalog.js';

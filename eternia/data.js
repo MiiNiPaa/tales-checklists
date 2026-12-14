@@ -1,6 +1,6 @@
 import { skitStops } from './skits.js';
 import { skitsFor } from './skit-catalog.js';
-import { subgoalsFor } from './subgoals.js';
+import { subgoalsFor } from './subgoals.js?v=subgoals-1';
 
 export const categories = {
   quest: 'Побочные задания', scene: 'Побочные события', game: 'Мини-игры', lens: 'Линзы',
