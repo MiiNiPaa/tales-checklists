@@ -1,34 +1,28 @@
 import { categories, worlds, sources, stages } from './data.js?v=subgoals-1';
-import { createProgress, readEdition, saveEdition, readTypeFilters, saveTypeFilters } from './progress.js?v=subgoals-1';
-import { initializeBookTabs } from './books.js?v=header-1';
-import { availableIn, editionNames, editionText, routeInEdition } from './editions.js?v=header-1';
+import { categoryKey, checkPrefix, createProgress, editionKey } from './progress.js?v=shared-1';
+import { initializeBooks } from './books.js?v=shared-1';
+import { read, write, setCheckbox } from '../checklist-storage.js?v=shared-1';
+import { bindFilters, byId as find, categoryFilter, checklistTabs, element as node, normalize, pressed } from '../checklist-ui.js?v=shared-1';
+import { mountCatalog } from '../checklist-catalog.js?v=shared-1';
+import { availableIn, editionNames, editionText, routeInEdition } from './editions.js?v=shared-1';
 import { skitCode } from './skit-catalog.js';
-import { initializeLanguage, t } from './i18n.js?v=header-1';
+import { initializeLanguage, t } from './i18n.js?v=shared-1';
 
 initializeLanguage();
 
-const find = id => document.getElementById(id);
 const search = find('search');
 const edition = find('edition');
 const missable = find('missable');
 const unfinished = find('unfinished');
 const chapters = find('chapters');
 const route = find('route');
-const secure = location.protocol === 'https:';
-const progress = createProgress(document, stages, secure);
-const typeFilters = readTypeFilters(document, Object.keys(categories));
+const progress = createProgress(stages, categories);
 let checked = progress.read();
+let forcedSkit = '';
 
-function element(tag, className, content) {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  if (content !== undefined) node.textContent = t(content);
-  return node;
-}
+function element(tag, css, content) { return node(tag, css, t(content)); }
 
-function normalize(value) {
-  return value.toLowerCase().replaceAll('ё', 'е').replace(/[’‘]/g, "'");
-}
+function storageError() { find('storage-error').hidden = false; }
 
 function makeSubgoals(item, change) {
   const details = element('details', 'item-subgoals');
@@ -77,6 +71,7 @@ function makeSubgoals(item, change) {
 
 function makeItem(stage, item) {
   const line = element('li', 'item');
+  if (item.skitNumber) line.id = 'skit-route-' + item.id;
   const lineLabel = element('label', 'item-label');
   const box = element('input', 'check');
   const title = element('span', 'item-title');
@@ -84,7 +79,7 @@ function makeItem(stage, item) {
   box.type = 'checkbox';
   box.setAttribute('aria-labelledby', title.id);
   function change(updates) {
-    find('cookie-error').hidden = progress.update(stage.id, completed => {
+    const saved = progress.update(stage.id, completed => {
       if (item.subgoals && completed.delete(item.id)) {
         // Materialize a completed goal saved before it had individual subgoals.
         for (const subgoal of item.subgoals) completed.add(subgoal.id);
@@ -94,8 +89,8 @@ function makeItem(stage, item) {
         else completed.delete(id);
       }
     });
-    checked = progress.read();
-    render();
+    if (!saved) storageError();
+    refreshProgress();
     if (line.hidden && pressed(unfinished)) focusNextItem(stage.id, item.id);
   }
   box.addEventListener('change', () => {
@@ -118,6 +113,11 @@ function makeItem(stage, item) {
   body.append(deadline);
   lineLabel.append(box, body);
   line.append(lineLabel);
+  if (item.skitNumber) {
+    const link = element('a', 'catalog-link skit-catalog-link', 'Открыть в списке сценок');
+    link.href = '#skits-' + item.id;
+    line.append(link);
+  }
   const subgoals = item.subgoals && makeSubgoals(item, change);
   if (subgoals) line.append(subgoals.details);
   const number = item.skitNumber ? `скит ${item.skitNumber} сценка ${item.skitNumber} skit ${item.skitNumber} #${item.skitNumber} #${String(item.skitNumber).padStart(3, '0')}` : '';
@@ -139,8 +139,8 @@ function makeItem(stage, item) {
     renderProgress() {
       const wasChecked = checked.has(item.id);
       const parts = subgoals?.render(wasChecked);
-      box.checked = parts ? parts.total > 0 && parts.completed === parts.total : wasChecked;
-      box.indeterminate = Boolean(parts && parts.completed > 0 && !box.checked);
+      if (parts) setCheckbox(box, parts.completed, parts.total);
+      else box.checked = wasChecked;
       line.classList.toggle('done', box.checked);
     },
   };
@@ -189,25 +189,9 @@ function makeStage(stage, index) {
 const compact = matchMedia('(max-width: 800px)');
 const panels = stages.map(makeStage);
 const allRows = panels.flatMap(panel => panel.rows);
-const pressed = button => button.getAttribute('aria-pressed') === 'true';
-
-const typeControls = new Map();
-for (const [key, name] of Object.entries(categories)) {
-  const label = element('label', 'type-option');
-  const control = element('select');
-  control.add(new Option(t('Без фильтра'), ''));
-  control.add(new Option(t('Показать'), 'include'));
-  control.add(new Option(t('Скрыть'), 'exclude'));
-  control.value = typeFilters.get(key) || '';
-  control.addEventListener('change', () => {
-    if (control.value) typeFilters.set(key, control.value);
-    else typeFilters.delete(key);
-    persistTypes();
-  });
-  typeControls.set(key, control);
-  label.append(element('span', '', name), control);
-  find('type-options').append(label);
-}
+const filterOptions = { t, onChange: updateFilters, onError: storageError };
+const types = categoryFilter(categoryKey, Object.fromEntries(Object.entries(categories).map(([id, name]) => [id, t(name)])), filterOptions);
+const routeFilters = bindFilters('eternia:filters:route', { ...filterOptions, search, toggles: { missable, unfinished } });
 for (const [title, url] of sources) {
   const li = element('li');
   const link = element('a', '', title);
@@ -224,11 +208,6 @@ function render() {
   const query = normalize(search.value).trim();
   const skitQuery = /^(?:[#№]|(?:скит|сценка|skit)\s+|([nh])[-–]?)\s*(\d{1,3})$/.exec(query);
   const terms = query.split(/\s+/).filter(Boolean);
-  const modes = [...typeFilters.values()];
-  const includeCount = modes.filter(mode => mode === 'include').length;
-  const excludeCount = modes.length - includeCount;
-  find('type-summary').textContent = [includeCount && t('показать {count}', { count: includeCount }), excludeCount && t('скрыть {count}', { count: excludeCount })].filter(Boolean).join(' · ') || t('Все типы');
-  find('reset-types').disabled = modes.length === 0;
   let visible = 0;
   for (const { detail, count, rows, anchor, list, regularRows, skits, skitRows, skitCount } of panels) {
     let stageVisible = 0;
@@ -236,13 +215,12 @@ function render() {
     let completed = 0;
     for (const { item, box, line, haystack, hasDeadline, renderProgress } of rows) {
       const compatible = editionMatches(item);
-      const mode = typeFilters.get(item.category);
       const matches = skitQuery
         ? item.skitNumber === Number(skitQuery[2]) && (!skitQuery[1] || skitCode(item.skitNumber).toLowerCase().startsWith(skitQuery[1]))
         : terms.every(term => haystack.includes(term));
       renderProgress();
-      line.hidden = !compatible || (pressed(missable) && !hasDeadline) || (pressed(unfinished) && box.checked)
-        || mode === 'exclude' || (includeCount > 0 && mode !== 'include') || !matches;
+      line.hidden = !compatible || (item.id !== forcedSkit && ((pressed(missable) && !hasDeadline)
+        || (pressed(unfinished) && box.checked) || !types.matches(item.category) || !matches));
       if (compatible) applicable++;
       if (compatible && box.checked) completed++;
       if (!line.hidden) stageVisible++;
@@ -260,9 +238,9 @@ function render() {
   }
   const applicable = allRows.filter(({ item }) => editionMatches(item));
   const done = applicable.filter(({ box }) => box.checked).length;
-  find('progress').max = applicable.length;
+  find('progress').max = applicable.length || 1;
   find('progress').value = done;
-  find('percent').textContent = `${Math.floor(100 * done / applicable.length)}%`;
+  find('percent').textContent = `${Math.floor(applicable.length ? 100 * done / applicable.length : 0)}%`;
   find('progress-count').textContent = t('{done} из {total} отмечено', { done, total: applicable.length });
   for (const key of ['lens', 'recipe', 'skit']) {
     const subset = applicable.filter(({ item }) => key === 'skit' ? item.skitNumber : item.category === key);
@@ -285,49 +263,76 @@ function focusNextItem(stage, previousItem) {
 }
 
 function updateFilters() {
+  forcedSkit = '';
   render();
   for (const panel of panels) {
     if (!panel.detail.hidden) panel.detail.open = true;
-    if (!panel.skits.hidden && (search.value.trim() || typeFilters.get('skit') === 'include' || panel.list.hidden)) panel.skits.open = true;
+    if (!panel.skits.hidden && (search.value.trim() || types.includes('skit') || panel.list.hidden)) panel.skits.open = true;
   }
 }
 
-function persistTypes() {
-  find('type-cookie-error').hidden = saveTypeFilters(document, typeFilters, secure);
-  updateFilters();
-}
-
-function clearTypes() {
-  typeFilters.clear();
-  for (const select of typeControls.values()) select.value = '';
-  persistTypes();
-}
-
-for (const button of [missable, unfinished]) {
-  button.addEventListener('click', () => {
-    button.setAttribute('aria-pressed', String(!pressed(button)));
-    updateFilters();
-  });
-}
-search.addEventListener('input', updateFilters);
-find('reset-types').addEventListener('click', () => {
-  clearTypes();
-  find('type-filter').querySelector('summary').focus();
-});
 find('clear').addEventListener('click', () => {
-  search.value = '';
-  missable.setAttribute('aria-pressed', 'false');
-  unfinished.setAttribute('aria-pressed', 'false');
-  clearTypes();
+  routeFilters.reset();
+  types.clear();
   search.focus();
 });
-window.addEventListener('focus', () => { checked = progress.read(); render(); });
 compact.addEventListener('change', event => { find('route-card').open = !event.matches; });
 find('route-card').open = !compact.matches;
 
-const storedEdition = readEdition(document);
-if (Object.hasOwn(editionNames, storedEdition)) edition.value = storedEdition;
-const bookTabs = initializeBookTabs(edition.value);
+function restoreEdition() {
+  const stored = read(editionKey);
+  edition.value = Object.hasOwn(editionNames, stored) ? stored : 'Remastered';
+}
+
+restoreEdition();
+const books = initializeBooks(edition.value);
+const tabs = checklistTabs(document.querySelector('.view-tabs'));
+const skitSource = value => value === 'Remastered' ? sources[4][1] : sources[6][1];
+const skitList = mountCatalog(find('skits'), {
+  game: 'eternia', t, isChecked: id => checked.has(id),
+  getRows: () => stages.flatMap(stage => stage.items.filter(item => item.skitNumber && editionMatches(item)).map(item => {
+    const { title, place, guide, deadline } = routeInEdition(item, edition.value);
+    return { id: item.id, number: item.skitNumber, title, place, condition: guide, deadline,
+      chapter: t(stage.title), stage, routeHref: '#skit-route-' + item.id,
+      source: skitSource(edition.value), missable: Boolean(deadline) };
+  })),
+  onChange({ id, stage }, done) {
+    const saved = progress.update(stage.id, values => done ? values.add(id) : values.delete(id));
+    refreshProgress();
+    return saved;
+  },
+});
+
+function refreshProgress() {
+  checked = progress.read();
+  skitList.render();
+  render();
+}
+
+function followHash() {
+  const hash = location.hash.slice(1);
+  const isSkitCatalog = hash === 'skits' || hash.startsWith('skits-');
+  forcedSkit = hash.startsWith('skit-route-') ? hash.slice('skit-route-'.length) : '';
+  const target = isSkitCatalog ? 'skits' : hash;
+  tabs.show(target);
+  books.open(target);
+  skitList.follow(hash.startsWith('skits-') ? hash : '');
+  render();
+  if (forcedSkit) {
+    const row = find(hash);
+    if (row) {
+      row.closest('.skit-list').open = true;
+      row.closest('.chapter').open = true;
+      requestAnimationFrame(() => row.scrollIntoView({ block: 'start' }));
+    }
+  } else {
+    const panel = panels.find(panel => panel.stage.id === hash);
+    if (panel) {
+      panel.detail.open = true;
+      requestAnimationFrame(() => panel.detail.scrollIntoView({ block: 'start' }));
+    }
+  }
+}
 
 function updateEdition() {
   const value = edition.value;
@@ -345,8 +350,21 @@ function updateEdition() {
 }
 
 edition.addEventListener('change', () => {
-  find('edition-cookie-error').hidden = saveEdition(document, edition.value, secure);
-  bookTabs.setEdition(edition.value);
+  if (!write(editionKey, edition.value)) storageError();
+  books.setEdition(edition.value);
+  skitList.setEdition();
   updateEdition();
 });
+addEventListener('storage', event => {
+  if (event.key === null || event.key === editionKey) {
+    restoreEdition();
+    books.setEdition(edition.value);
+    skitList.setEdition();
+    updateEdition();
+  }
+  if (event.key === null || event.key?.startsWith(checkPrefix)) refreshProgress();
+});
+addEventListener('hashchange', followHash);
+
 updateEdition();
+followHash();

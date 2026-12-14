@@ -1,50 +1,21 @@
-const cookieNames = ['abyss_checks_v1', 'abyss_skits_v1'];
-const editionCookie = 'abyss_edition';
-const yearInSeconds = 365 * 24 * 60 * 60;
+import { migrateCookies, read, write } from '../checklist-storage.js?v=shared-1';
 
-function nameFor(id) {
-  return /^sk\d{3}$/.test(id) ? cookieNames[1] : cookieNames[0];
-}
+export const editionKey = 'abyss:edition';
+export const checkPrefix = 'abyss:check:';
 
-export function readProgress(cookieJar, validIds) {
-  const completed = new Set();
-  for (const part of cookieJar.split(';')) {
-    const [name, value] = part.trim().split('=');
-    if (!cookieNames.includes(name) || !value) continue;
-    for (const id of value.split('.')) {
-      if (validIds.has(id) && nameFor(id) === name) completed.add(id);
+export function migrateProgress(validIds) {
+  migrateCookies('abyss:cookies-migrated', cookies => {
+    const entries = [];
+    const edition = cookies.get('abyss_edition');
+    if (['all', 'ps2', '3ds'].includes(edition)) entries.push([editionKey, edition]);
+    for (const [cookie, isSkit] of [['abyss_checks_v1', false], ['abyss_skits_v1', true]]) {
+      for (const id of (cookies.get(cookie) || '').split('.')) {
+        if (validIds.has(id) && /^sk\d{3}$/.test(id) === isSkit) entries.push([checkPrefix + id, '1']);
+      }
     }
-  }
-  return completed;
+    return entries;
+  });
 }
 
-export function saveProgress(page, completed, secure, changedId) {
-  const name = nameFor(changedId);
-  const value = [...completed].filter(id => nameFor(id) === name).sort().join('.');
-  return writeCookie(page, name, value, secure);
-}
-
-export function readEdition(page) {
-  try {
-    const name = editionCookie + '=';
-    const entry = page.cookie.split(';').map(part => part.trim()).find(part => part.startsWith(name));
-    const value = entry?.slice(name.length);
-    if (value === 'ps2' || value === '3ds') return value;
-  } catch { /* Keep the default when cookies are unavailable. */ }
-  return 'all';
-}
-
-export function saveEdition(page, edition, secure) {
-  return writeCookie(page, editionCookie, edition, secure);
-}
-
-function writeCookie(page, name, value, secure) {
-  const entry = name + '=' + value;
-  if (entry.length > 3800) return false;
-  try {
-    page.cookie = entry + '; Path=/; Max-Age=' + yearInSeconds + '; SameSite=Lax' + (secure ? '; Secure' : '');
-    return page.cookie.split(';').some(part => part.trim() === entry);
-  } catch {
-    return false;
-  }
-}
+export const isChecked = id => read(checkPrefix + id) === '1';
+export const setChecked = (id, done) => write(checkPrefix + id, done ? '1' : '0');

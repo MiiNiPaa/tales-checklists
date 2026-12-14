@@ -6,8 +6,11 @@
   <meta name="theme-color" content="#151927">
   <meta name="description" content="Хронологический чеклист побочных заданий и пропускаемого контента Tales of the Abyss для PS2 и Nintendo 3DS.">
   <title>Tales of the Abyss — чеклист прохождения</title>
-  <link rel="stylesheet" href="styles.css?v=header-1">
-  <script type="module" src="app.js?v=header-1"></script>
+  <link rel="stylesheet" href="../site.css?v=shared-1">
+  <link rel="stylesheet" href="../checklist.css?v=shared-2">
+  <link rel="stylesheet" href="../checklist-dark.css?v=shared-1">
+  <link rel="stylesheet" href="styles.css?v=shared-1">
+  <script type="module" src="app.js?v=collector-1"></script>
 </head>
 <body>
   <a class="skip" href="#main">К чеклисту</a>
@@ -52,28 +55,48 @@
           <p class="platform">PlayStation 2 · Nintendo 3DS</p>
           <h1>Tales of the Abyss</h1>
           <p class="hero-description">Хронологический чеклист побочных заданий, секретов и пропускаемого контента.</p>
-          <p class="notice" id="edition-cookie-error" role="status" hidden>Браузер заблокировал сохранение издания в cookies.</p>
         </div>
       </header>
+      <div id="abyss-tabs" class="checklist-tabs" role="tablist" aria-label="Разделы чеклиста">
+        <a id="tab-route" href="#route" role="tab" aria-controls="route" aria-selected="true">Маршрут</a>
+        <a id="tab-skits" href="#skits" role="tab" aria-controls="skits" aria-selected="false" tabindex="-1">Сценки</a>
+        <a id="tab-collector" href="#collector" role="tab" aria-controls="collector" aria-selected="false" tabindex="-1">Книга коллекционера</a>
+        <a id="tab-recipes" href="#recipes" role="tab" aria-controls="recipes" aria-selected="false" tabindex="-1">Рецепты</a>
+        <a id="tab-search-points" href="#search-points" role="tab" aria-controls="search-points" aria-selected="false" tabindex="-1">Точки поиска</a>
+      </div>
+      <section id="route" role="tabpanel" aria-labelledby="tab-route">
       <section class="controls" aria-label="Поиск и фильтры">
         <div class="fields">
           <label class="search"><span aria-hidden="true">⌕</span><input type="search" id="search" aria-label="Поиск по чеклисту" placeholder="Квест, предмет или локация"></label>
         </div>
         <div class="filters">
-          <button class="chip" type="button" data-toggle="missable" aria-pressed="false"><i aria-hidden="true"></i>Пропускаемое</button>
-          <button class="chip" type="button" data-toggle="unfinished" aria-pressed="false">Не выполнено</button>
-          <label class="select category"><span class="visually-hidden">Категория</span><select id="category"><option value="all">Все категории</option></select></label>
+          <button class="chip" type="button" id="missable" aria-pressed="false"><i aria-hidden="true"></i>Пропускаемое</button>
+          <button class="chip" type="button" id="unfinished" aria-pressed="false">Не выполнено</button>
+          <button class="chip" type="button" id="clear">Сбросить фильтры</button>
         </div>
+        <details class="type-filter" id="type-filter">
+          <summary>Категории <span id="type-summary">Все категории</span></summary>
+          <div class="type-filter-content">
+            <p id="type-help">«Показать» оставляет записи из любой выбранной категории. «Скрыть» исключает категорию.</p>
+            <div id="type-options" class="type-options" role="group" aria-label="Фильтры по категориям" aria-describedby="type-help"></div>
+            <button class="chip" id="reset-types" type="button">Сбросить категории</button>
+          </div>
+        </details>
         <p id="status" class="summary-line" aria-live="polite"></p>
-        <p id="cookie-error" class="notice" role="status" hidden>Браузер блокирует cookies. Отметки сохранятся до закрытия этой страницы.</p>
       </section>
       <noscript><p class="notice">Для отметок и фильтров нужен JavaScript.</p></noscript>
       <div id="chapters"></div>
-      <div id="empty" class="empty" hidden><p>По этим фильтрам ничего не найдено.</p><button type="button" id="clear">Сбросить фильтры</button></div>
+      <div id="empty" class="empty" hidden><p>По этим фильтрам ничего не найдено.</p></div>
+      </section>
+      <section class="catalog" id="skits" role="tabpanel" aria-labelledby="tab-skits" hidden></section>
+      <section class="catalog" id="collector" role="tabpanel" aria-labelledby="tab-collector" hidden></section>
+      <section class="catalog" id="recipes" role="tabpanel" aria-labelledby="tab-recipes" hidden></section>
+      <section class="catalog" id="search-points" role="tabpanel" aria-labelledby="tab-search-points" hidden></section>
+      <p id="storage-error" class="notice" role="status" hidden>Браузер заблокировал сохранение. Изменения действуют до перезагрузки.</p>
       <footer id="sources">
         <h2>Источники</h2>
         <div id="source-links"></div>
-        <p>Прогресс хранится в cookies этого браузера до года с последней отметки. В названиях этапов и описаниях есть сюжетные спойлеры.</p>
+        <p>Прогресс хранится в этом браузере. В названиях этапов и описаниях есть сюжетные спойлеры.</p>
       </footer>
     </main>
   </div>

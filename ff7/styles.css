@@ -6,28 +6,17 @@
   --muted: #b9cdcf;
   --gold: #9eefd3;
   --pink: #ffc4a3;
+  --hero-border: #4e786e;
+  --hero-bg: linear-gradient(99deg, #16292f 10%, #213e43 62%, transparent), radial-gradient(ellipse at 90% 12%, #518978, #194947 45%, #142d34 75%);
+  --hero-description: #dfefea;
+  --tag-border: #507275;
+  --risk-border: #946e58;
 }
-
-.hero {
-  border-color: #4e786e;
-  background:
-    linear-gradient(99deg, #16292f 10%, #213e43 62%, transparent),
-    radial-gradient(ellipse at 90% 12%, #518978, #194947 45%, #142d34 75%);
-}
-
-.hero-description { color: #dfefea; }
-.brand-icon, nav a:hover, nav a[aria-current], .chapter summary:hover { background: #253f43; }
-.tag { border-color: #507275; }
-.tag.missable { border-color: #946e58; }
+.brand-icon, .sidebar nav a:hover, .sidebar nav a[aria-current], .chapter > summary:hover { background: #253f43; }
 .chapter > summary { grid-template-columns: minmax(0, 1fr) auto auto; }
-.chapter:not([open]) .subgoals-summary::after { rotate: 45deg; }
-.chapter[open] details:not([open]) > .subgoals-summary::after { rotate: 45deg; }
-.chapter[open] details[open] > .subgoals-summary::after { rotate: 225deg; }
 .catalog-group { margin: 1.25rem 0; }
 .catalog-group h3 { margin: .65rem 0; }
 .catalog-group h3 small { display: inline-block; margin-inline-start: .55rem; color: var(--muted); font-weight: normal; }
 .catalog .route-link { display: inline-block; margin-top: .5rem; color: var(--gold); font-size: .85rem; }
 .catalog .enemy-list strong { font-weight: 600; }
 .entry:target { background: #203a3b; }
-.entry :is(label, span) { overflow-wrap: anywhere; }
-.catalog-list label, .subgoal-label { cursor: pointer; }

@@ -1,4 +1,4 @@
-import { initializeSiteLanguage } from './site-language.js?v=header-1';
+import { initializeSiteLanguage } from './site-language.js?v=shared-1';
 
 const english = {
   'Чеклисты прохождения': 'Game Checklists',

@@ -1,7 +1,8 @@
 import { collectorItems, itemGroups, monsters, bookSources } from './book-catalog.js';
-import { createCatalogProgress } from './progress.js';
-import { availableIn, collectorInEdition, editionText, monsterInEdition } from './editions.js?v=header-1';
-import { t } from './i18n.js?v=header-1';
+import { createCatalogProgress } from './progress.js?v=shared-1';
+import { bindFilters, normalize as normalized } from '../checklist-ui.js?v=shared-1';
+import { availableIn, collectorInEdition, editionText, monsterInEdition } from './editions.js?v=shared-1';
+import { t } from './i18n.js?v=shared-1';
 
 const seen = 1;
 const scanned = 2;
@@ -22,10 +23,6 @@ function checkbox(label, accessibleName) {
   if (accessibleName) input.setAttribute('aria-label', accessibleName);
   wrapper.append(input, label);
   return { wrapper, input };
-}
-
-function normalized(value) {
-  return value.toLowerCase().replaceAll('ё', 'е').replace(/[’‘]/g, "'");
 }
 
 function selectControl(label, options) {
@@ -147,7 +144,7 @@ const books = {
 
 function mountBook(panel, key, initialEdition) {
   const options = books[key];
-  const progress = createCatalogProgress(document, key, options.items, location.protocol === 'https:');
+  const progress = createCatalogProgress(key, options.items);
   let values = progress.read();
   const header = node('div', 'main-heading');
   header.append(node('h2', '', options.title));
@@ -178,7 +175,7 @@ function mountBook(panel, key, initialEdition) {
   fields.append(searchField, group, status);
   const countLabel = node('p', 'status');
   countLabel.setAttribute('role', 'status');
-  const warning = node('p', 'cookie-error', 'Браузер заблокировал запись cookies. Отметки могут потеряться после перезагрузки.');
+  const warning = node('p', 'storage-notice', 'Браузер заблокировал сохранение. Изменения действуют до перезагрузки.');
   warning.setAttribute('role', 'status');
   warning.hidden = true;
   controls.append(fields, countLabel, warning);
@@ -193,9 +190,12 @@ function mountBook(panel, key, initialEdition) {
   });
   let rows;
   panel.append(header, intro, stats, help, controls, list, empty, links);
-  search.addEventListener('input', render);
-  group.addEventListener('change', render);
-  status.addEventListener('change', render);
+  bindFilters(`eternia:filters:${key}`, {
+    search, toggles: {}, selects: { group, status }, onChange: render, onError: () => { warning.hidden = false; },
+  });
+  window.addEventListener('storage', event => {
+    if (event.key === null || event.key.startsWith(`eternia:${key}:`)) refresh();
+  });
   setEdition(initialEdition);
 
   function setEdition(edition) {
@@ -245,55 +245,15 @@ function mountBook(panel, key, initialEdition) {
   return { refresh, setEdition };
 }
 
-export function initializeBookTabs(initialEdition) {
-  const tabs = [...document.querySelectorAll('.view-tabs [role="tab"]')];
-  const panels = new Map(tabs.map(link => [link, document.getElementById(link.getAttribute('aria-controls'))]));
+export function initializeBooks(initialEdition) {
   const mounted = new Map();
   let edition = initialEdition;
-  let active;
-
-  function activate(link) {
-    active = link;
-    for (const [tab, panel] of panels) {
-      tab.setAttribute('aria-selected', String(tab === link));
-      tab.tabIndex = tab === link ? 0 : -1;
-      panel.hidden = tab !== link;
-    }
-    const panel = panels.get(link);
-    if (books[panel.id] && !mounted.has(link)) mounted.set(link, mountBook(panel, panel.id, edition));
-    else mounted.get(link)?.refresh();
-  }
-
-  function go(link) {
-    if (location.hash !== link.hash) history.pushState(null, '', link.hash);
-    activate(link);
-  }
-
-  function followHash() {
-    const linked = tabs.find(link => link.hash === location.hash);
-    const wasBook = active && active !== tabs[0];
-    activate(linked || tabs[0]);
-    if (wasBook && !linked && location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
-  }
-
-  for (const [index, link] of tabs.entries()) {
-    link.addEventListener('click', event => {
-      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-      event.preventDefault();
-      go(link);
-    });
-    link.addEventListener('keydown', event => {
-      const target = { ' ': index, Home: 0, End: tabs.length - 1, ArrowLeft: (index + tabs.length - 1) % tabs.length, ArrowRight: (index + 1) % tabs.length }[event.key];
-      if (target === undefined) return;
-      event.preventDefault();
-      go(tabs[target]);
-      tabs[target].focus();
-    });
-  }
-  window.addEventListener('hashchange', followHash);
-  window.addEventListener('focus', () => mounted.get(active)?.refresh());
-  followHash();
   return {
+    open(id) {
+      if (!Object.hasOwn(books, id)) return;
+      if (!mounted.has(id)) mounted.set(id, mountBook(document.getElementById(id), id, edition));
+      else mounted.get(id).refresh();
+    },
     setEdition(value) {
       edition = value;
       for (const book of mounted.values()) book.setEdition(value);

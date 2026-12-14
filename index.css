@@ -1,0 +1,8 @@
+:root { --language-border: #a4bdb4; --language-bg: #fff; --language-text: #14574f; --language-selected-text: #fff; --language-selected: #14574f; color-scheme: light; font-family: system-ui, sans-serif; color: #15273a; background: #f2f6f5; }
+main { max-width: 44rem; margin: clamp(2.5rem, 12vh, 8rem) auto; padding: 0 1.25rem; }
+.page-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem 1.2rem; margin-bottom: 1.75rem; }
+h1 { margin: 0; font-size: clamp(2rem, 6vw, 3.25rem); line-height: 1.1; }
+ul { display: grid; gap: .85rem; margin: 0; padding: 0; list-style: none; }
+nav a { display: block; padding: 1.2rem 1.35rem; border: 1px solid #b4cbc4; border-radius: .65rem; background: #fff; color: #14574f; font-size: 1.2rem; font-weight: 650; text-decoration: none; }
+nav a:hover, .language-switch a:hover { background: #e7f3ef; }
+a:focus-visible { outline: 3px solid #14574f; outline-offset: 3px; }

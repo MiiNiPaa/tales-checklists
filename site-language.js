@@ -1,12 +1,53 @@
+import { migrateCookies, read, write } from './checklist-storage.js?v=shared-1';
+
+const languageKey = 'tales:language';
+const supported = value => value === 'ru' || value === 'en';
+migrateCookies('tales:language:cookie-migrated', cookies => {
+  const value = cookies.get('tales_language');
+  return supported(value) ? [[languageKey, value]] : [];
+});
+
 const requestedLanguage = new URLSearchParams(globalThis.location?.search).get('lang');
-let savedLanguage;
-try { savedLanguage = /(?:^|;\s*)tales_language=(en|ru)(?:;|$)/.exec(globalThis.document?.cookie || '')?.[1]; }
-catch { /* The browser language or a link can select the locale without cookies. */ }
+const savedLanguage = read(languageKey);
 
 const browserLanguage = globalThis.navigator?.language || globalThis.navigator?.languages?.[0] || '';
-export const language = requestedLanguage === 'ru' || requestedLanguage === 'en'
+export const language = supported(requestedLanguage)
   ? requestedLanguage
-  : savedLanguage || (/^ru(?:[-_]|$)/i.test(browserLanguage) ? 'ru' : 'en');
+  : supported(savedLanguage) ? savedLanguage : (/^ru(?:[-_]|$)/i.test(browserLanguage) ? 'ru' : 'en');
+
+const sharedEnglish = {
+  'Язык': 'Language',
+  'Выбор игры': 'Game selection',
+  'Категории': 'Categories',
+  'Все категории': 'All categories',
+  'Без фильтра': 'No filter',
+  'Показать': 'Show',
+  'Скрыть': 'Hide',
+  'Сбросить категории': 'Reset categories',
+  'Фильтры по категориям': 'Category filters',
+  '«Показать» оставляет записи из любой выбранной категории. «Скрыть» исключает категорию.': '“Show” keeps entries from any selected category. “Hide” excludes that category.',
+  'Браузер заблокировал сохранение. Изменения действуют до перезагрузки.': 'Browser storage is blocked. Changes will last until reload.',
+  'Разделы чеклиста': 'Checklist sections',
+  'Маршрут': 'Route',
+  'Сценки': 'Skits',
+  'Номер, название или локация': 'Number, title, or location',
+  'Отметки общие с маршрутом. Выберите сюжетный этап, чтобы перейти к окну просмотра.': 'Checks are shared with the route. Select a story stage to see when to watch the skit.',
+  'Открыть в списке сценок': 'Open in the skit checklist',
+  'Условие в указателе': 'Trigger in the skit index',
+  '{done}/{total} подцелей': '{done}/{total} subgoals',
+  '{done} из {total} отмечено': '{done} of {total} checked',
+  'Показано {shown} из {total}': 'Showing {shown} of {total}',
+};
+
+export function createTranslator(...translations) {
+  return (value, fields) => {
+    if (typeof value !== 'string') return value;
+    const label = language === 'en'
+      ? translations.find(dictionary => Object.hasOwn(dictionary, value))?.[value] ?? sharedEnglish[value] ?? value
+      : value;
+    return fields ? label.replace(/\{(\w+)\}/g, (match, key) => fields[key] ?? match) : label;
+  };
+}
 
 function localizedUrl(destination, locale) {
   const url = new URL(destination, location.href);
@@ -15,9 +56,11 @@ function localizedUrl(destination, locale) {
 }
 
 export function initializeSiteLanguage(translate) {
-  if (savedLanguage !== language) {
-    try { document.cookie = `tales_language=${language}; Path=/; Max-Age=31536000; SameSite=Lax${location.protocol === 'https:' ? '; Secure' : ''}`; }
-    catch { /* In-site links also carry the language. */ }
+  const saved = savedLanguage === language || write(languageKey, language);
+  if (saved && supported(requestedLanguage)) {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(history.state, '', url);
   }
   document.documentElement.lang = language;
   if (language === 'en') {
@@ -43,7 +86,9 @@ export function initializeSiteLanguage(translate) {
     link.addEventListener('click', setDestination);
     window.addEventListener('hashchange', setDestination);
   }
-  for (const link of document.querySelectorAll('a[data-site-nav]')) {
-    link.href = localizedUrl(link.href, language);
+  if (!saved) {
+    for (const link of document.querySelectorAll('a[data-site-nav]')) {
+      link.href = localizedUrl(link.href, language);
+    }
   }
 }

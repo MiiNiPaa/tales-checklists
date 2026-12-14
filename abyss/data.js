@@ -16,11 +16,18 @@ export const sources = {
   gray: { name: 'Прохождение GrayFox', url: 'https://www.abyssalchronicles.com/guides/totaguidegrayfox.php' },
   omote: { name: 'Чекпоинты и сайдквесты 表裏一体', url: 'https://omoteura.com/toa/subevent.html' },
   items: { name: 'Collector’s Book и добыча', url: 'https://gamefaqs.gamespot.com/ps2/929343-tales-of-the-abyss/faqs/48849' },
+  itemTables: { name: '表裏一体 · таблицы Collector’s Book', url: 'https://omoteura.com/toa/#:~:text=コレクターブック' },
+  manual: { name: 'Руководство PS2 · Library и Magic Lens', url: 'https://www.videogamemanual.com/PS2/Tales%20of%20the%20Abyss%20%28USA%29.pdf#page=35' },
   cores: { name: 'Capacity Cores и AD Skills', url: 'https://gamefaqs.gamespot.com/ps2/929343-tales-of-the-abyss/faqs/40811' },
   skits: { name: 'Указатель скитов PS2', url: 'https://gamefaqs.gamespot.com/ps2/929343-tales-of-the-abyss/faqs/45991' },
   skitIndex: { name: 'Скиты по номерам просмотрщика', url: 'https://omoteura.com/toa/chat.html' },
+  skitViewer: { name: '表裏一体 · просмотрщик в New Game+', url: 'https://omoteura.com/toa/clear_bonus.html#:~:text=チャット閲覧' },
   din: { name: 'Рецепты мастерской Дина', url: 'https://gamefaqs.gamespot.com/ps2/929343-tales-of-the-abyss/faqs/45708/dins-shop-guide' },
-  economy: { name: 'Town Link и цены по городам', url: 'https://gamefaqs.gamespot.com/ps2/929343-tales-of-the-abyss/faqs/42107' }
+  economy: { name: 'Town Link и цены по городам', url: 'https://gamefaqs.gamespot.com/ps2/929343-tales-of-the-abyss/faqs/42107' },
+  cooking: { name: 'swordsmanoftime · все 20 рецептов', url: 'https://gamefaqs.gamespot.com/ps2/929343-tales-of-the-abyss/faqs/79101' },
+  cooking3ds: { name: 'DQFF · рецепты Nintendo 3DS', url: 'https://dqff.sakura.ne.jp/toa-3ds/item/food.html' },
+  searchMap: { name: 'Cyllya · карта точек поиска', url: 'https://gamefaqs.gamespot.com/ps2/929343-tales-of-the-abyss/map/3554-world-map' },
+  searchGrid: { name: 'Path Shower · координаты точек поиска', url: 'https://pathshower.wordpress.com/toa/sidequests/#:~:text=12.%20Search%20Points' },
 };
 
 function chapter(id, title, note, rows) {
@@ -36,14 +43,15 @@ function chapter(id, title, note, rows) {
 
 export const chapters = [
   chapter('engeve', 'Пролог и Engeve', 'Поместье Fabre, Tataroo Valley и первая дорога в Cheagle Woods.', `
+rice-ball|recipe|Rice Ball|Меню готовки|Сверьте первый рецепт после сюжетного открытия готовки. Rice Ball выдаётся автоматически.|||cooking
 pro001|scene|Обучение с Ваном|Fabre Manor|Поговорите с Ваном в тренировочном дворе и пройдите доступные упражнения. Следите за подсказками к скитам в прологе.|До ухода из поместья в Tataroo Valley.||gray
 scn001|scene|Первые скиты в Tataroo и Engeve|Tataroo Valley · Engeve|Останавливайтесь после сюжетных сцен и при входе в новые районы, чтобы открывать подсказки к скитам. В Engeve задержитесь ради Impressions of Engeve.|Смотрите при появлении подсказки. Часть сцен привязана к первому визиту.||skits
 mcf01|recipe|Pasta / Spaghetti|Engeve|В доме у западного входа поговорите с женщиной у плиты. Возьмите мисо у жительницы дома с водяным колесом и принесите обратно.|Сделайте при первом посещении. GrayFox указывает вход в Akzeriuth как предел.||gray
 cbk01|quest|Collector’s Book и Secret Box|Engeve · Cheagle Woods|После ночёвки поговорите с торговцем яблоками. Заберите Secret Box из сундука на левой развилке в лесу и верните торговцу. Откроется каталог, а продукты подешевеют.|До входа в Akzeriuth.||bundle
-mon001|item|Записи ранних боссов и разовых врагов|Cheagle Woods и далее|Если заполняете Monster Book, используйте Magic Lens на Queen Liger и других уникальных противниках, пока идёт бой. Проверьте также отличающиеся записи повторных встреч с боссами.|До завершения каждого разового боя.||gray
+mon001|item|Изучить ранних боссов и разовых врагов|Cheagle Woods и далее|Чтобы увидеть HP и стихии Queen Liger и других уникальных противников, используйте Magic Lens во время боя. У повторных форм босса могут быть другие характеристики. Для Collector’s Book проверьте добычу.|До завершения каждого разового боя.||manual
 `),
   chapter('binah', 'St. Binah и Tartarus', 'После Cheagle Woods, до первого перехода через Fubras River.', `
-mcf02|recipe|Sandwich|St. Binah|Осмотрите тетрадь на полу первого дома слева в восточной части города.
+mcf02|recipe|Sandwich|St. Binah|Осмотрите тетрадь на полу первого дома слева в восточной части города.|Безопасный момент — первый визит, до входа в Akzeriuth.||cooking
 sbm01|quest|Аптека St. Binah|St. Binah|Доставьте аптекарю Gel Base из Search Point 1 и Cotton из Search Point 4. Вы получите Miracle Gel, дополнительную лавку и снижение цен на лекарства.|До входа в Akzeriuth.||bundle
 stb01|scene|Soil Tree of St. Binah|St. Binah|После встречи с Макговерном поднимитесь по лестнице в восточной части города и осмотрите оборудование наверху.|До входа в Akzeriuth.
 bdf01|quest|Black Dream Fan Club · Айн|St. Binah|После ночёвки обожгите Mieu Fire плакат на доске объявлений в восточной части. Айн поручит купить журнал и даст 200 Gald.|Сделайте до перехода через Fubras River. В уточнённом гайде граница указана с вопросом.||bundle
@@ -91,7 +99,7 @@ yci02|quest|Yulia City Items · 5 Rice|Yulia City|Вернитесь к снаб
 tfh01|arte|Tear’s Fonic Hymns · Holy Song|Yulia City|После сцены у конференц-зала найдите Лейлу в комнате под залом и поговорите с ней.
 mbh01|item|Music Box House · Prelude|Daath|Поднимитесь по лестнице слева сразу после входа в город и подойдите к ящикам.
 hrt01|quest|Hyperresonance Training · Daath|Daath|Ночёвка в гостинице запускает первую тренировку Люка с Тир.|До ухода из Daath после Oracle Headquarters.
-mcf06|recipe|Pizza|Daath|Поговорите с поваром в ресторане чуть выше гостиницы по улице.
+mcf06|recipe|Pizza|Daath|Поговорите с поваром в ресторане чуть выше гостиницы по улице и согласитесь выслушать рецепт.|||cooking
 mcf07|recipe|Sushi|Daath Cathedral|После разговора с Тритхеймом осмотрите книгу на столе в библиотеке слева от главного зала.
 gya04|arte|Guy’s Artes · Первый монумент|Daath|После Oracle Headquarters поговорите с членом совета у монумента справа от подъёма к собору. Нужен Tempest.
 `),
@@ -105,7 +113,8 @@ egw01|game|Easygoing Waitress|Keterburg Hotel|На втором этаже го�
 chm01|scene|Childhood Manor|Keterburg|Сверните направо перед домом Нефри в западной части города.
 skv01|misc|Skit Viewer|Keterburg|На повторном прохождении зайдите в северо-восточное иглу. Ant Lion Man открывает просмотр скитов.||ng
 swd02|boss|Sword Dancer II|Rugnica · Rotelro Bridge|После высадки у моста найдите меч у точки поиска к северо-востоку. Требуется первая победа.|До завершения первого Absorption Gate.
-mcf09|recipe|Curry|Grand Chokmah|После возвращения Джейда поговорите с барменом на первом этаже.
+sp001|item|All-Purpose Knife|Theor Forest|Спуститесь по длинному склону и выйдите из леса через боковой выход. Осмотрите точку справа на карте мира. Нож нужен в кулинарной цепочке и входит в список 29 точек поиска.|||cooking
+mcf09|recipe|Curry|Grand Chokmah|После возвращения Джейда сделайте его видимым персонажем и поговорите с барменом на первом этаже.|||cooking
 whs02|game|Warehouse Cleanup · Grand Chokmah|Grand Chokmah|После возвращения Гая поговорите с человеком у дальней двери на первом этаже бара. Заберите Strange Mark, Lemon Gel и Lollipop.
 gya05|arte|Guy’s Artes · старик в баре|Grand Chokmah|После возвращения Гая поговорите со стариком у бочки на втором этаже. Нужны предыдущие встречи совета.
 fbs01|arte|Forbidden Spells · Ancient Scroll|Grand Chokmah|Поговорите с Сеземаном в переговорной штаба Малькута. Сцена содержит ранний сюжетный спойлер. Свиток также можно получить позднее.
@@ -123,7 +132,7 @@ mbh02|scene|Music Box House · Иштар|Sheridan|Посетите дом с м
   chapter('binah-war', 'Shurrey Hill и война за St. Binah', 'После Shurrey Hill группа разделится. Оба маршрута заканчиваются в Chesedonia.', `
 war001|scene|Ветка Джейда · эвакуация Engeve|Engeve · Rotelro Bridge|Пройдите ветку Джейда, защищая жителей Роуз по пути к Chesedonia. Порядок маршрутов зависит от того, куда отправлен Люк.|Выбор Люка и связанные скиты фиксируются при разделении группы.||gray
 war002|scene|Ветка Наталии · переговоры|Kaitzur · Chesedonia|Проверьте лагерные сцены и скиты по дороге к Chesedonia. Присутствие Люка и состав группы меняют отдельные реплики.|Ветка завершается воссоединением группы в Chesedonia.||gray
-war003|item|Magical Pouch|Маршрут во время разделения группы|Откройте сундук с Magical Pouch по сюжетному маршруту. Предмет нужен для титула Grand Master Chef. Проверьте также соседние сундуки с Hourglass и Ether Slash.|Подберите в этой фазе истории.||gray
+war003|item|Magical Pouch|Engeve → Chesedonia|Во время разделения группы идите от Engeve до Chesedonia отрядом Джейда. Избегайте боёв на карте, чтобы получить Magical Pouch в конце перехода. Он нужен для Grand Master Chef.|Получите до переключения управления на отряд Наталии. Если награду упустили, загрузите сохранение до перехода.||bundle
 war004|misc|Военные цены Chesedonia|Chesedonia|После воссоединения магазины временно повышают закупочные цены и цену выкупа. В этот момент можно продать старую экипировку дороже.|До второго прохождения Zao Ruins.||economy
 aln03|quest|Ant Lion Man · Miracle Gel, Panacea Bottle и Apple|Chesedonia|После воссоединения принесите три предмета. Награда — Thief’s Cape. Нужен второй обмен.|До второго прохождения Zao Ruins.
 war005|scene|Ночёвка после разговора с Астором|Chesedonia|После беседы с Астором переночуйте в гостинице, чтобы проверить дополнительный скит этого визита.|До ухода в Zao Ruins.||bundle
@@ -138,7 +147,7 @@ yci03|quest|Yulia City Items · 5 Mace|Yulia City|Принесите пять б
 aab02|arte|Arcane Arte Books · торговец у комнаты Тир|Yulia City|После первых переговоров о книге Люка поговорите с человеком из St. Binah снаружи комнаты Тир.
 mbh04|item|Music Box House · Requiem|Choral Castle|С King’s Portrait пройдите на балкон по правой лестнице. В соседней комнате подойдите к креслам и проверьте потайное отделение.
 caf01|quest|Cecille and Frings · письма и кольцо|Engeve · Kaitzur · Chesedonia|Начните с Роуз и Сесиль в Engeve. Пройдите встречи в южном и северном Kaitzur, передайте меч и письмо, заберите Memento Ring у Астора и вернитесь на базу Кимласки.|До следующего сюжетного входа в Daath.||gray
-shop01|item|Iron Mittens и Green Beret|Chesedonia|Сразу после падения города проверьте магазины и добавьте эту пару в Collector’s Book.|||items
+shop01|item|Iron Gauntlets и Green Beret|Chesedonia|Сразу после падения города проверьте магазины и добавьте эту пару в Collector’s Book.|||items
 sk3d01|scene|Дополнительный скит в Daath|Daath|После возвращения из Chesedonia и встречи с Ионом проверьте новую подсказку к скиту у входа в Daath.|До сюжетного перехода в Baticul.|3ds|omote
 `),
   chapter('belkend-two', 'Daath, Inista Marsh и второе посещение Belkend', 'От возвращения в Daath до второго прохождения Tataroo Valley.', `
@@ -221,7 +230,6 @@ mcf15|recipe|Toast|Keterburg|Победите на пятом уровне Labyr
 ufs02|item|Refined Flightstone|Mt. Roneal|С Greater Flightstone высадитесь на отрезанном участке гор. Используйте умения Mieu и заберите улучшение, позволяющее проходить преграды на Albiore.
 mcr02|boss|Monster Collector · Sand Worm|Zao Desert|С Refined Flightstone войдите в песчаную бурю и победите Sand Worm за первый трофей. Для зачёта примите заказ Katz.
 avp01|title|Adventurous Princess|Chesedonia|Отметьте все 29 точек поиска. Сделайте Наталию видимым персонажем с Curious Princess и поговорите с Дином.
-sp001|item|All-Purpose Knife|Карта мира|Проверьте одноразовую точку поиска с ножом для кулинарной цепочки. Её нужно учесть среди всех 29 точек.|||items
 nci01|quest|Nam Cobanda Isle · доступ и лифт|Карта мира · Nam Cobanda Isle|С Refined Flightstone пройдите через водовороты у северного полуострова Radessia. Дойдите до комнаты наблюдения и активируйте короткий путь.
 dwk02|title|Dark Wings · Noble Rogue|Nam Cobanda Isle|Выйдите через центральный выход из комнаты наблюдения с Key of Darkness. Люк получит костюмный титул.|Ключ надо получить до первого завершения Absorption Gate.
 mbh07|item|Music Box House · Comedy|Nam Cobanda Isle|Поговорите с крайним слева Katz в комнате наблюдения.
@@ -290,10 +298,10 @@ tcl01|title|Tactical Leader|Fabre Manor|Победите Небилим на Ver
 cne04|scene|Contamination Effect · завершение|Grand Chokmah|После Спинозы и победы над Небилим посетите военный штаб.
 clm02|game|Coliseum · одиночные разряды|Baticul|Пройдите Beginner, Intermediate и Advanced. Для всех персональных титулов и призов повторите Advanced каждым из шести героев.|||gray
 clm03|game|Coliseum · командные разряды|Baticul|Закройте командные Beginner, Intermediate и Advanced. Перепроверьте награды и список врагов.|||gray
-clm04|boss|Coliseum · команда гостей Tales|Baticul|После командного Advanced вернитесь за боем с героями других Tales. Запишите гостей в Monster Book и проверьте награды.|||gray
+clm04|boss|Coliseum · команда гостей Tales|Baticul|После командного Advanced вернитесь за боем с героями других Tales. Победите гостей и проверьте награды для Collector’s Book.|||gray
 col001|item|Collector’s Book · уникальные развилки крафта|Din’s Shop · Sheridan|Сверьте альтернативные награды кузнеца и особые заказы Дина. Перенос записей Collector’s Book позволяет закрыть взаимоисключающие награды следующим прохождением.|||items
 col002|item|Куклы Tokunaga и предметы Дина|Chesedonia · Nam Cobanda Isle|Сверьте куклы из сундуков, складов, синтеза и цепочки Ant Lion Man. Отдельно проверьте рецепты редких Capacity Cores и снаряжения.|||din
-col003|item|Полная проверка коллекций|Карта мира|Сверьте записи боссов, все 29 Search Points, Capacity Cores, трофеи разовых боёв и раннюю экипировку перед переносом книги.|||items
+col003|item|Полная проверка коллекций|Карта мира|Сверьте все 29 Search Points, Capacity Cores, трофеи разовых боёв и раннюю экипировку перед переносом Collector’s Book.|||items
 `),
   chapter('ng-plus', 'После финала и New Game+', 'Сохраните Clear Data. Условия NG+ также отмечены в тех главах, где соответствующий контент открывается.', `
 ng001|misc|Clear Data и Grade Shop|Финал|После титров сохраните Clear Data в отдельной ячейке. При новом прохождении выберите перенос нужных записей, титулов, рецептов, Cores и других параметров.||ng
@@ -302,7 +310,7 @@ arf01|quest|Abyss Replica Facility · открыть вход|Sheridan · Ortion
 arf02|boss|Abyss Replica Facility · Replicantis|Ortion Cavern|Пройдите раскопки Шибы, разбейте машины Mieu Attack и победите Replicantis. Заберите Sunlight Chamber и уникальные сокровища боковых комнат.||ng|bundle
 mcr04|title|Monster Collector · костюм Тир|Keterburg Hotel|Отнесите Katz трофеи Sand Worm, Behemoth и Sunlight Chamber от Replicantis.||ng
 arf03|misc|Abyss Replica Facility на первом прохождении|Nintendo 3DS|В гайде BundleB описан обходной способ после получения Clear Data в другом слоте. При обычном маршруте ориентируйтесь на условие повторного прохождения.||3ds|bundle
-ng003|misc|Проверить альтернативные сцены и награды|Повторное прохождение|Вернитесь к развилкам Гинджи, военного маршрута Люка, Doctor Mambo и кузницы. Просмотрщик в Keterburg помогает сверить скиты.||ng
+ng003|misc|Проверить альтернативные сцены и награды|Keterburg · New Game+|На повторном прохождении поговорите с Ant Lion Man в иглу на северной площади Keterburg, чтобы открыть просмотрщик сценок. Вернитесь к развилкам Гинджи, военного маршрута Люка, Doctor Mambo и кузницы.||ng|skitIndex
 `),
   { id: 'free-skits', title: 'Скиты вне сюжета', note: 'Сцены за бои, рецепты, костюмы и другие условия без фиксированного сюжетного этапа.', entries: [] },
 ];

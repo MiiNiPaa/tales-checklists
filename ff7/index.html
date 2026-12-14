@@ -6,10 +6,11 @@
   <meta name="theme-color" content="#102326">
   <meta name="description" content="Хронологический чеклист побочных заданий, коллекций и пропускаемого контента оригинальной Final Fantasy VII.">
   <title>Final Fantasy VII — чеклист прохождения</title>
-  <link rel="stylesheet" href="../abyss/styles.css?v=header-1">
-  <link rel="stylesheet" href="../ff9/styles.css?v=collections-1">
-  <link rel="stylesheet" href="styles.css?v=1">
-  <script type="module" src="app.js?v=1"></script>
+  <link rel="stylesheet" href="../site.css?v=shared-1">
+  <link rel="stylesheet" href="../checklist.css?v=shared-1">
+  <link rel="stylesheet" href="../checklist-dark.css?v=shared-1">
+  <link rel="stylesheet" href="styles.css?v=shared-1">
+  <script type="module" src="app.js?v=shared-1"></script>
 </head>
 <body>
   <a class="skip" href="#main">К чеклисту</a>
@@ -58,11 +59,12 @@
           <div class="filters">
             <button class="chip" type="button" id="missable" aria-pressed="false"><i aria-hidden="true"></i>Пропускаемое</button>
             <button class="chip" type="button" id="unfinished" aria-pressed="false">Не выполнено</button>
+          <button class="chip" type="button" id="clear">Сбросить фильтры</button>
           </div>
           <details class="type-filter" id="type-filter">
             <summary>Категории <span id="type-summary"></span></summary>
             <div class="type-filter-content">
-              <p id="type-help">«Показать» оставляет выбранные категории. «Скрыть» исключает категорию.</p>
+              <p id="type-help">«Показать» оставляет записи из любой выбранной категории. «Скрыть» исключает категорию.</p>
               <div id="type-options" class="type-options" role="group" aria-label="Фильтры по категориям" aria-describedby="type-help"></div>
               <button class="chip" id="reset-types" type="button">Сбросить категории</button>
             </div>
@@ -71,7 +73,7 @@
         </section>
         <noscript><p class="notice">Для отметок и фильтров нужен JavaScript.</p></noscript>
         <div id="chapters"></div>
-        <div id="empty" class="empty" hidden><p>По этим фильтрам ничего не найдено.</p><button type="button" id="clear">Сбросить фильтры</button></div>
+        <div id="empty" class="empty" hidden><p>По этим фильтрам ничего не найдено.</p></div>
       </section>
       <section id="enemy-skill" class="catalog" role="tabpanel" aria-labelledby="tab-skill" hidden></section>
       <section id="collections" class="catalog" role="tabpanel" aria-labelledby="tab-collections" hidden></section>

@@ -1,4 +1,6 @@
-import { initializeSiteLanguage, language } from '../site-language.js?v=header-1';
+import { createTranslator, initializeSiteLanguage, language } from '../site-language.js?v=shared-1';
+import { read, write, setCheckbox } from '../checklist-storage.js?v=shared-1';
+import { bindFilters, byId, categoryFilter, checklistTabs, element, normalize, termsFor, pressed, subgoalChecklist } from '../checklist-ui.js?v=shared-1';
 import { categories, chapters, editions, sources } from './data.js?v=1';
 import { enemySkills, limits, skillCopies, summons, weapons } from './collections.js?v=1';
 
@@ -25,13 +27,11 @@ const english = {
   'Пропускаемое': 'Missable',
   'Не выполнено': 'Unfinished',
   'Категории': 'Categories',
-  '«Показать» оставляет выбранные категории. «Скрыть» исключает категорию.': '“Show” keeps the selected categories. “Hide” excludes a category.',
   'Фильтры по категориям': 'Category filters',
   'Сбросить категории': 'Reset categories',
   'Для отметок и фильтров нужен JavaScript.': 'Enable JavaScript to use the checklist and filters.',
   'По этим фильтрам ничего не найдено.': 'Nothing matches these filters.',
   'Сбросить фильтры': 'Reset filters',
-  'Браузер заблокировал сохранение. Изменения действуют до перезагрузки.': 'Browser storage is blocked. Changes will last until reload.',
   'Маршрут рассчитан на западные издания PlayStation, японское International и их порты. В описаниях есть сюжетные спойлеры.': 'This route covers the Western PlayStation editions, Japan’s International release, and their ports. Descriptions contain story spoilers.',
   'Отметки сохраняются в этом браузере и общие для русского и английского интерфейса.': 'Checks are saved in this browser and shared across both interface languages.',
 };
@@ -39,9 +39,9 @@ const english = {
 const en = language === 'en';
 const localized = parts => parts[en ? 1 : 0];
 const tr = (ru, englishText) => en ? englishText : ru;
-initializeSiteLanguage(label => english[label] ?? label);
+const t = createTranslator(english);
+initializeSiteLanguage(t);
 
-const byId = id => document.getElementById(id);
 const search = byId('search');
 const edition = byId('version');
 const missable = byId('missable');
@@ -51,35 +51,24 @@ const prefix = 'ff7:check:';
 const editionKey = 'ff7:edition';
 const categoryKey = 'ff7:categories';
 const checked = new Set();
-const controls = new Map();
 const stores = new Set();
 const destinations = new Map();
 const groups = [];
 const catalogs = [];
 const routeData = new Map(chapters.flatMap(chapter => chapter.entries.map(entry => [entry.id, { chapter, entry }])));
 const skillIds = new Set(enemySkills.map(skill => skill.id));
+const collectionIdsByRoute = new Map();
+for (const item of [...summons, ...limits, ...weapons, ...skillCopies]) {
+  if (!collectionIdsByRoute.has(item.route)) collectionIdsByRoute.set(item.route, []);
+  collectionIdsByRoute.get(item.route).push(item);
+}
 let forcedRoute = '';
-let categoryFilters = readCategories();
-
-function read(key) {
-  try { return localStorage.getItem(key); }
-  catch { return null; }
+function storageError() {
+  byId('storage-error').hidden = false;
 }
 
 function save(key, value) {
-  try {
-    if (value === null) localStorage.removeItem(key);
-    else localStorage.setItem(key, value);
-  } catch {
-    byId('storage-error').hidden = false;
-  }
-}
-
-function readCategories() {
-  try {
-    return new Map(Object.entries(JSON.parse(read(categoryKey)) ?? {}).filter(([key, mode]) =>
-      Object.hasOwn(categories, key) && ['include', 'exclude'].includes(mode)));
-  } catch { return new Map(); }
+  if (!write(key, value)) storageError();
 }
 
 function setChecks(keys, value) {
@@ -91,17 +80,6 @@ function setChecks(keys, value) {
   refresh();
 }
 
-function element(tag, className, label) {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  if (label) node.textContent = label;
-  return node;
-}
-
-const normalize = value => value.toLowerCase().replaceAll('ё', 'е').replace(/[’‘]/g, "'");
-const termsFor = value => normalize(value).trim().split(/\s+/).filter(Boolean);
-const pressed = button => button.getAttribute('aria-pressed') === 'true';
-const press = (button, state) => button.setAttribute('aria-pressed', String(state));
 const countLabel = (done, total) => tr(`${done} из ${total} отмечено`, `${done} of ${total} checked`);
 
 function link(label, href, className) {
@@ -125,8 +103,7 @@ function checkbox(keys) {
   input.addEventListener('change', () => setChecks(keys, input.checked));
   const update = () => {
     const done = keys.filter(key => checked.has(key)).length;
-    input.checked = done === keys.length;
-    input.indeterminate = done > 0 && done < keys.length;
+    setCheckbox(input, done, keys.length);
     return done;
   };
   return { input, update };
@@ -137,30 +114,6 @@ function progressKeys(item) {
   if (skillIds.has(key)) return skillCopies.map(copy => ({ key: `${key}:${copy.id}`, title: copy.title }));
   if (item.steps) return item.steps.map(step => ({ key: step.key ?? `${item.id}:${step.id}`, title: step.title }));
   return [{ key, title: item.title }];
-}
-
-function subgoals(steps, titleId) {
-  const details = element('details', 'item-subgoals');
-  const summary = element('summary', 'subgoals-summary');
-  summary.setAttribute('aria-describedby', titleId);
-  const list = element('ul', 'subgoal-list');
-  const boxes = steps.map(step => {
-    const item = element('li');
-    const label = element('label', 'subgoal-label');
-    const box = checkbox([step.key]);
-    label.append(box.input, element('span', '', localized(step.title)));
-    item.append(label);
-    list.append(item);
-    return box;
-  });
-  details.append(summary, list);
-  return {
-    details,
-    update() {
-      const done = boxes.reduce((count, box) => count + box.update(), 0);
-      summary.textContent = tr(`${done}/${steps.length} подцелей`, `${done}/${steps.length} subgoals`);
-    },
-  };
 }
 
 function row(item, id, target) {
@@ -182,7 +135,10 @@ function row(item, id, target) {
   if (meta.childElementCount) info.append(meta);
   if (how) info.append(element('p', '', localized(how)));
   if (deadline) info.append(element('p', 'deadline', localized(deadline)));
-  const steps = keys.length > 1 ? subgoals(keys, label.id) : null;
+  const steps = keys.length > 1 ? subgoalChecklist(keys.map(step => ({ keys: [step.key], title: localized(step.title) })), {
+    titleId: label.id, isChecked: key => checked.has(key), change: setChecks,
+    countLabel: (done, total) => t('{done}/{total} подцелей', { done, total }),
+  }) : null;
   if (steps) info.append(steps.details);
   let enemyDetails;
   if (enemies) {
@@ -202,6 +158,11 @@ function row(item, id, target) {
   }
   if (source) info.append(sourceLink(source));
   if (catalog) info.append(link(tr('Справочник Enemy Skill', 'Enemy Skill catalog'), `#${catalog}`, 'catalog-link'));
+  if (target === 'route') {
+    for (const entry of collectionIdsByRoute.get(item.id) ?? []) {
+      info.append(link(localized(entry.title), `#${entry.id}`, 'catalog-link'));
+    }
+  }
   node.append(box.input, info);
   destinations.set(id, { node, target, item });
   const stepText = normalize(keys.flatMap(step => step.title).join(' '));
@@ -209,7 +170,7 @@ function row(item, id, target) {
   const searchable = normalize([title, how, deadline, categories[category], routeData.get(route)?.chapter.title, stepText, enemyText].flat().join(' '));
   return {
     node, item, box, keys, searchable,
-    update() { box.update(); steps?.update(); },
+    update() { box.update(); steps?.refresh(); },
     reveal(terms) {
       if (steps && terms.some(term => stepText.includes(term))) steps.details.open = true;
       if (enemyDetails && terms.some(term => enemyText.includes(term))) enemyDetails.open = true;
@@ -261,8 +222,9 @@ function makeCatalog(id, title, notes, placeholder, sections) {
   searchLabel.append(input);
   const pending = element('button', 'chip', tr('Не выполнено', 'Unfinished'));
   pending.type = 'button';
-  press(pending, false);
-  fields.append(searchLabel, pending);
+  const risk = element('button', 'chip', tr('Пропускаемое', 'Missable'));
+  risk.type = 'button';
+  fields.append(searchLabel, risk, pending);
   panel.append(fields);
   const views = sections.map(([title, entries, hasCopyCount]) => {
     const section = element('section', 'catalog-group');
@@ -279,9 +241,10 @@ function makeCatalog(id, title, notes, placeholder, sections) {
   const empty = element('p', 'empty', tr('По этим фильтрам ничего не найдено.', 'Nothing matches these filters.'));
   empty.setAttribute('role', 'status');
   panel.append(empty);
-  catalogs.push({ id, input, pending, empty, views });
-  input.addEventListener('input', () => { forcedRoute = ''; refresh(true); });
-  pending.addEventListener('click', () => { forcedRoute = ''; press(pending, !pressed(pending)); refresh(); });
+  catalogs.push({ input, pending, risk, empty, views });
+  bindFilters(`ff7:filters:${id}`, {
+    search: input, toggles: { unfinished: pending, missable: risk }, onChange: applyFilters, onError: storageError,
+  });
 }
 
 function skillCatalogItem(item) {
@@ -294,13 +257,18 @@ function skillCatalogItem(item) {
       `First chance: Disc ${chapter.disc} · ${chapter.title[1]}. ${entry.how[1]}`,
     ],
     deadline: entry.deadline,
+    versions: entry.versions,
   };
 }
 
 function collectionItem(item) {
   const { entry } = routeData.get(item.route);
   const deadline = item.id === 'summon-phoenix' || item.id === 'limit-catastrophe' ? null : entry.deadline;
-  return { ...item, deadline };
+  return { ...item, deadline, versions: entry.versions };
+}
+
+function available(item) {
+  return !item.versions || edition.value === 'all' || item.versions.includes(edition.value);
 }
 
 function refreshCatalog(catalog, reveal) {
@@ -310,20 +278,24 @@ function refreshCatalog(catalog, reveal) {
     let visible = 0;
     let complete = 0;
     let any = 0;
+    let total = 0;
     for (const view of rows) {
       view.update();
-      const matches = forcedRoute === view.node.id || ((!pressed(catalog.pending) || !view.box.input.checked)
-        && terms.every(term => view.searchable.includes(term)));
+      const allowed = available(view.item);
+      const matches = allowed && (forcedRoute === view.node.id || ((!pressed(catalog.pending) || !view.box.input.checked)
+        && (!pressed(catalog.risk) || view.item.deadline) && terms.every(term => view.searchable.includes(term))));
       view.node.hidden = !matches;
       if (matches) visible++;
       if (matches && reveal) view.reveal(terms);
+      if (!allowed) continue;
+      total++;
       if (view.box.input.checked) complete++;
       if (view.keys.some(step => checked.has(step.key))) any++;
     }
     section.hidden = visible === 0;
     count.textContent = hasCopyCount
-      ? tr(`${any}/${rows.length} изучено · ${complete}/${rows.length} на всех четырёх`, `${any}/${rows.length} learned · ${complete}/${rows.length} on all four`)
-      : countLabel(complete, rows.length);
+      ? tr(`${any}/${total} изучено · ${complete}/${total} на всех четырёх`, `${any}/${total} learned · ${complete}/${total} on all four`)
+      : countLabel(complete, total);
     shown += visible;
   }
   catalog.empty.hidden = shown > 0;
@@ -331,16 +303,7 @@ function refreshCatalog(catalog, reveal) {
 
 function refresh(reveal = false) {
   const terms = termsFor(search.value);
-  const includes = [...categoryFilters.values()].filter(mode => mode === 'include').length;
-  const excludes = categoryFilters.size - includes;
-  const filtering = terms.length || categoryFilters.size || pressed(missable) || pressed(unfinished);
-  byId('type-summary').textContent = categoryFilters.size
-    ? tr(`Показать: ${includes} · скрыть: ${excludes}`, `Show: ${includes} · hide: ${excludes}`)
-    : tr('Все категории', 'All categories');
-  for (const [key, select] of controls) {
-    select.value = categoryFilters.get(key) ?? '';
-    select.setAttribute('value', select.value);
-  }
+  const filtering = terms.length || categoriesFilter.active || pressed(missable) || pressed(unfinished);
   let total = 0;
   let done = 0;
   let shown = 0;
@@ -352,12 +315,11 @@ function refresh(reveal = false) {
       for (const view of rows) {
         const { item } = view;
         view.update();
-        const allowed = !item.versions || edition.value === 'all' || item.versions.includes(edition.value);
-        const mode = categoryFilters.get(item.category);
+        const allowed = available(item);
         const complete = view.box.input.checked;
         const matches = allowed && (forcedRoute === view.node.id || forcedRoute === section.id || (
           (!pressed(missable) || item.deadline) && (!pressed(unfinished) || !complete)
-          && mode !== 'exclude' && (!includes || mode === 'include') && terms.every(term => view.searchable.includes(term))));
+          && categoriesFilter.matches(item.category) && terms.every(term => view.searchable.includes(term))));
         if (allowed) {
           chapterTotal++;
           if (complete) chapterDone++;
@@ -388,30 +350,18 @@ function setEdition(value) {
   edition.value = value && Object.hasOwn(editions, value) ? value : 'all';
 }
 
-function persistFilters() {
-  save(categoryKey, JSON.stringify(Object.fromEntries(categoryFilters)));
-  applyFilters();
-}
-
 function applyFilters() {
   forcedRoute = '';
   refresh(true);
 }
 
-const tabs = [...document.querySelectorAll('[role="tab"]')];
+const tabs = checklistTabs(document.querySelector('.checklist-tabs'));
 
 function navigate(scroll) {
   const hash = location.hash.slice(1);
   const destination = destinations.get(hash);
-  const target = destination?.target ?? (tabs.some(tab => tab.getAttribute('aria-controls') === hash) ? hash : 'route');
-  for (const tab of tabs) {
-    const id = tab.getAttribute('aria-controls');
-    tab.setAttribute('aria-selected', String(id === target));
-    tab.tabIndex = id === target ? 0 : -1;
-    byId(id).hidden = id !== target;
-  }
+  tabs.show(destination?.target ?? hash);
   forcedRoute = destination ? hash : '';
-  if (destination?.item?.versions && edition.value !== 'all' && !destination.item.versions.includes(edition.value)) setEdition('all');
   refresh();
   const current = destination?.node.closest('.chapter');
   if (current) current.open = true;
@@ -424,22 +374,12 @@ function navigate(scroll) {
 
 for (const [id, title] of Object.entries(editions)) edition.add(new Option(localized(title), id));
 setEdition(read(editionKey));
-for (const [id, title] of Object.entries(categories)) {
-  const label = element('label', 'type-option');
-  const select = element('select');
-  select.dataset.category = id;
-  select.add(new Option(tr('Без фильтра', 'No filter'), ''));
-  select.add(new Option(tr('Показать', 'Show'), 'include'));
-  select.add(new Option(tr('Скрыть', 'Hide'), 'exclude'));
-  select.addEventListener('change', () => {
-    if (select.value) categoryFilters.set(id, select.value);
-    else categoryFilters.delete(id);
-    persistFilters();
-  });
-  label.append(element('span', '', localized(title)), select);
-  byId('type-options').append(label);
-  controls.set(id, select);
-}
+const categoriesFilter = categoryFilter(categoryKey, Object.fromEntries(Object.entries(categories).map(([id, title]) => [id, localized(title)])), {
+  t, onChange: applyFilters, onError: storageError,
+});
+const routeFilters = bindFilters('ff7:filters:route', {
+  search, toggles: { missable, unfinished }, onChange: applyFilters, onError: storageError,
+});
 
 makeRoute();
 makeCatalog('enemy-skill', 'Enemy Skill', [
@@ -460,36 +400,20 @@ makeCatalog('collections', tr('Коллекции', 'Collections'), [
 for (const key of stores) if (read(prefix + key) === '1') checked.add(key);
 byId('source-links').append(...Object.keys(sources).map(sourceLink));
 if (mobile.matches) byId('navigation').open = false;
-search.addEventListener('input', applyFilters);
 edition.addEventListener('change', () => { save(editionKey, edition.value); applyFilters(); });
-for (const toggle of [missable, unfinished]) toggle.addEventListener('click', () => {
-  press(toggle, !pressed(toggle));
-  applyFilters();
-});
-byId('reset-types').addEventListener('click', () => { categoryFilters.clear(); persistFilters(); });
 byId('clear').addEventListener('click', () => {
-  search.value = '';
-  press(missable, false);
-  press(unfinished, false);
-  categoryFilters.clear();
-  persistFilters();
+  routeFilters.reset();
+  categoriesFilter.clear();
   search.focus();
 });
 
-document.querySelector('.checklist-tabs').addEventListener('keydown', event => {
-  const index = tabs.indexOf(event.target);
-  const offsets = { ArrowLeft: -1, ArrowRight: 1, Home: -index, End: tabs.length - 1 - index };
-  if (index < 0 || !Object.hasOwn(offsets, event.key)) return;
-  event.preventDefault();
-  const tab = tabs[(index + offsets[event.key] + tabs.length) % tabs.length];
-  tab.focus();
-  tab.click();
-});
 addEventListener('hashchange', () => navigate(true));
 addEventListener('storage', event => {
   if (event.key === null || event.key === editionKey) setEdition(read(editionKey));
-  if (event.key === null || event.key === categoryKey) categoryFilters = readCategories();
-  if (event.key === null) checked.clear();
+  if (event.key === null) {
+    checked.clear();
+    for (const key of stores) if (read(prefix + key) === '1') checked.add(key);
+  } else if (event.key !== editionKey && !event.key.startsWith(prefix)) return;
   if (event.key?.startsWith(prefix)) {
     const key = event.key.slice(prefix.length);
     if (!stores.has(key)) return;
@@ -499,3 +423,4 @@ addEventListener('storage', event => {
   refresh();
 });
 navigate(true);
+if (search.value || categoriesFilter.active || pressed(missable) || pressed(unfinished)) refresh(true);

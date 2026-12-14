@@ -6,9 +6,11 @@
   <meta name="theme-color" content="#15231f">
   <meta name="description" content="Хронологический чеклист побочных заданий и пропускаемого контента Final Fantasy IX для PlayStation и ремастера.">
   <title>Final Fantasy IX — чеклист прохождения</title>
-  <link rel="stylesheet" href="../abyss/styles.css?v=header-1">
-  <link rel="stylesheet" href="styles.css?v=collections-1">
-  <script type="module" src="app.js?v=collections-1"></script>
+  <link rel="stylesheet" href="../site.css?v=shared-1">
+  <link rel="stylesheet" href="../checklist.css?v=shared-1">
+  <link rel="stylesheet" href="../checklist-dark.css?v=shared-1">
+  <link rel="stylesheet" href="styles.css?v=shared-1">
+  <script type="module" src="app.js?v=shared-1"></script>
 </head>
 <body>
   <a class="skip" href="#main">К чеклисту</a>
@@ -53,11 +55,11 @@
           <p class="platform">PlayStation · Ремастер</p>
           <h1>Final Fantasy IX</h1>
           <p class="hero-description">Хронологический чеклист побочных заданий, секретов и пропускаемого контента.</p>
-          <p class="notice" id="edition-cookie-error" role="status" hidden>Браузер заблокировал сохранение редакции.</p>
         </div>
       </header>
       <div class="checklist-tabs" role="tablist" aria-label="Чеклисты Final Fantasy IX">
         <a id="tab-route" href="#route" role="tab" aria-controls="route" aria-selected="true">Маршрут</a>
+        <a id="tab-ate" href="#ate" role="tab" aria-controls="ate" aria-selected="false" tabindex="-1">Сцены ATE</a>
         <a id="tab-blue" href="#blue-magic" role="tab" aria-controls="blue-magic" aria-selected="false" tabindex="-1">Синяя магия</a>
         <a id="tab-choco" href="#chocographs" role="tab" aria-controls="chocographs" aria-selected="false" tabindex="-1">Чокографы</a>
       </div>
@@ -67,13 +69,14 @@
           <label class="search"><span aria-hidden="true">⌕</span><input type="search" id="search" aria-label="Поиск по чеклисту" placeholder="Квест, предмет или локация"></label>
         </div>
         <div class="filters">
-          <button class="chip" type="button" data-toggle="missable" aria-pressed="false"><i aria-hidden="true"></i>Пропускаемое</button>
-          <button class="chip" type="button" data-toggle="unfinished" aria-pressed="false">Не выполнено</button>
+          <button class="chip" type="button" id="missable" aria-pressed="false"><i aria-hidden="true"></i>Пропускаемое</button>
+          <button class="chip" type="button" id="unfinished" aria-pressed="false">Не выполнено</button>
+          <button class="chip" type="button" id="clear">Сбросить фильтры</button>
         </div>
         <details class="type-filter" id="type-filter">
           <summary>Категории <span id="type-summary">Все категории</span></summary>
           <div class="type-filter-content">
-            <p id="type-help">«Показать» оставляет в списке выбранные категории. «Скрыть» исключает категорию.</p>
+            <p id="type-help">«Показать» оставляет записи из любой выбранной категории. «Скрыть» исключает категорию.</p>
             <div id="type-options" class="type-options" role="group" aria-label="Фильтры по категориям" aria-describedby="type-help"></div>
             <button class="chip" id="reset-types" type="button">Сбросить категории</button>
           </div>
@@ -82,12 +85,12 @@
        </section>
       <noscript><p class="notice">Для отметок и фильтров нужен JavaScript.</p></noscript>
       <div id="chapters"></div>
-      <div id="empty" class="empty" hidden><p>По этим фильтрам ничего не найдено.</p><button type="button" id="clear">Сбросить фильтры</button></div>
+      <div id="empty" class="empty" hidden><p>По этим фильтрам ничего не найдено.</p></div>
       </section>
       <section id="blue-magic" class="catalog" role="tabpanel" aria-labelledby="tab-blue" hidden></section>
+      <section id="ate" class="catalog" role="tabpanel" aria-labelledby="tab-ate" hidden></section>
       <section id="chocographs" class="catalog" role="tabpanel" aria-labelledby="tab-choco" hidden></section>
-      <p id="cookie-error" class="notice" role="status" hidden>Браузер заблокировал сохранение отметок. Изменения действуют до перезагрузки.</p>
-      <p id="type-storage-error" class="notice" role="status" hidden>Браузер заблокировал сохранение категорий.</p>
+      <p id="storage-error" class="notice" role="status" hidden>Браузер заблокировал сохранение. Изменения действуют до перезагрузки.</p>
       <footer id="sources">
         <h2>Источники</h2>
         <div id="source-links"></div>

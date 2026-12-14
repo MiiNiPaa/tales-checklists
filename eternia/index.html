@@ -7,8 +7,10 @@
   <meta name="description" content="Хронологический чеклист побочных заданий, линз, рецептов и пропускаемого контента Tales of Eternia.">
   <title>Tales of Eternia — чеклист прохождения</title>
   <link rel="preload" as="image" href="twin-worlds.jpg">
-  <link rel="stylesheet" href="styles.css?v=header-1">
-  <script type="module" src="app.js?v=header-1"></script>
+  <link rel="stylesheet" href="../site.css?v=shared-1">
+  <link rel="stylesheet" href="../checklist.css?v=shared-1">
+  <link rel="stylesheet" href="styles.css?v=shared-1">
+  <script type="module" src="app.js?v=shared-1"></script>
 </head>
 <body id="top">
   <a class="skip" href="#checklist">К чеклисту</a>
@@ -37,7 +39,6 @@
           <a href="?lang=en" data-language="en" lang="en" hreflang="en">EN</a>
         </span>
       </div>
-      <p class="cookie-error" id="edition-cookie-error" role="status" hidden>Браузер заблокировал сохранение издания в cookies.</p>
     </div>
   </header>
   <div class="hero">
@@ -51,6 +52,7 @@
   <main class="shell" id="checklist">
     <nav class="view-tabs" role="tablist" aria-label="Разделы чеклиста">
       <a id="tab-route" href="#checklist" role="tab" aria-controls="route-view" aria-selected="true">Маршрут</a>
+      <a id="tab-skits" href="#skits" role="tab" aria-controls="skits" aria-selected="false" tabindex="-1">Сценки</a>
       <a id="tab-collector" href="#collector" role="tab" aria-controls="collector" aria-selected="false" tabindex="-1">Книга коллекционера</a>
       <a id="tab-monsters" href="#monsters" role="tab" aria-controls="monsters" aria-selected="false" tabindex="-1">Справочник монстров</a>
     </nav>
@@ -76,33 +78,34 @@
         <div class="filters">
           <button id="missable" class="filter filter-missable" type="button" aria-pressed="false"><span aria-hidden="true">◷</span> Пропускаемое</button>
           <button id="unfinished" class="filter" type="button" aria-pressed="false">Не выполнено</button>
+          <button class="filter" type="button" id="clear">Сбросить фильтры</button>
         </div>
         <details class="type-filter" id="type-filter">
-          <summary>Типы контента <span id="type-summary">Все типы</span></summary>
+          <summary>Категории <span id="type-summary">Все категории</span></summary>
           <div class="type-filter-content">
-            <p id="type-help">«Показать» оставляет в списке выбранные типы. «Скрыть» убирает тип из списка.</p>
-            <div class="type-options" id="type-options" role="group" aria-label="Фильтры по типу контента" aria-describedby="type-help"></div>
-            <button class="filter" id="reset-types" type="button">Сбросить типы</button>
+            <p id="type-help">«Показать» оставляет записи из любой выбранной категории. «Скрыть» исключает категорию.</p>
+            <div class="type-options" id="type-options" role="group" aria-label="Фильтры по категориям" aria-describedby="type-help"></div>
+            <button class="filter" id="reset-types" type="button">Сбросить категории</button>
           </div>
         </details>
         <p class="status" id="status" role="status"></p>
-        <p class="cookie-error" id="cookie-error" role="status" hidden>Браузер заблокировал запись cookies. Изменения могут потеряться после обновления страницы.</p>
-        <p class="cookie-error" id="type-cookie-error" role="status" hidden>Браузер заблокировал сохранение фильтра в cookies.</p>
       </section>
       <noscript>Включите JavaScript, чтобы открыть маршрут и сохранять отметки.</noscript>
       <p class="book-intro" id="classic-skits" hidden></p>
       <div id="chapters"></div>
-      <div class="empty" id="empty" hidden><p>По этим фильтрам ничего не найдено.</p><button class="filter" id="clear" type="button">Сбросить фильтры</button></div>
+      <div class="empty" id="empty" hidden><p>По этим фильтрам ничего не найдено.</p></div>
       <footer id="sources" class="sources">
         <h2>Источники и версии</h2>
         <p>Выбранное издание определяет доступные события, предметы и проверенные варианты названий. Номера сценок соответствуют Skit Player в Remastered и маркировке Sound Test в классических изданиях.</p>
-        <p>Издание, отметки и выбранные типы сохраняются в cookies этого браузера.</p>
+        <p>Издание, отметки и фильтры сохраняются в этом браузере.</p>
         <ul id="source-links"></ul>
       </footer>
     </div>
     </section>
+    <section class="catalog book-view" id="skits" role="tabpanel" aria-labelledby="tab-skits" hidden></section>
     <section class="book-view" id="collector" role="tabpanel" aria-labelledby="tab-collector" hidden></section>
     <section class="book-view" id="monsters" role="tabpanel" aria-labelledby="tab-monsters" hidden></section>
+    <p id="storage-error" class="storage-notice" role="status" hidden>Браузер заблокировал сохранение. Изменения действуют до перезагрузки.</p>
   </main>
 </body>
 </html>
