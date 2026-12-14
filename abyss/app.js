@@ -1,12 +1,15 @@
 import { chapters, categories, sources } from './data.js';
 import { readProgress, saveProgress } from './progress.js';
 import { skits } from './skits.js';
+import { initializeLanguage, language, t } from './i18n.js?v=bilingual-1';
+
+initializeLanguage();
 
 const byId = id => document.getElementById(id);
 for (const [number, phase, name, location, url, condition, cutoff, portable] of skits) {
   const chapter = chapters.find(candidate => candidate.id === phase);
   chapter.entries.push({
-    id: 'sk' + number, title: 'Скит №' + number + ' · ' + name, category: 'skit', location,
+    id: 'sk' + number, title: t('Скит №{number} · {name}', { number, name: t(name) }), originalTitle: name, category: 'skit', location,
     description: condition || (url ? 'Проверьте появление подсказки в этой локации во время сюжетного этапа.' : 'Условия вне сюжета приведены в указателе скитов.'),
     missable: Boolean(url), cutoff: Boolean(cutoff), portable: Boolean(portable),
     deadline: cutoff ? 'Условие нужно выполнить до завершения указанного этапа.' : '',
@@ -22,13 +25,13 @@ const search = byId('search');
 const version = byId('version');
 const category = byId('category');
 const filterButtons = [...document.querySelectorAll('[data-toggle]')];
-const normalize = value => value.toLocaleLowerCase('ru').replaceAll('ё', 'е');
+const normalize = value => value.toLocaleLowerCase(language).replaceAll('ё', 'е');
 const supportsVersion = entry => version.value === 'all' || !entry.version || entry.version === version.value;
 
 function create(tagName, className, content) {
   const element = document.createElement(tagName);
   if (className) element.className = className;
-  if (content) element.textContent = content;
+  if (content) element.textContent = t(content);
   return element;
 }
 
@@ -64,11 +67,12 @@ function createEntry(entry) {
   if (entry.url) {
     const link = sourceLink('skitIndex');
     link.href = entry.url;
-    link.textContent = 'Условие в указателе';
+    link.textContent = t('Условие в указателе');
     info.append(link);
   }
   element.append(checkbox, info);
-  const haystack = normalize([entry.title, entry.location, entry.description, entry.deadline, categories[entry.category]].join(' '));
+  const fields = [entry.title, entry.originalTitle, entry.location, entry.description, entry.deadline, categories[entry.category]];
+  const haystack = normalize([...fields, ...fields.map(field => t(field))].join(' '));
   checkbox.addEventListener('change', () => {
     if (checkbox.checked) completed.add(entry.id);
     else completed.delete(entry.id);
@@ -157,8 +161,8 @@ function refresh({ reveal = false } = {}) {
   byId('progress').max = total || 1;
   byId('progress').value = done;
   byId('percent').textContent = (total ? Math.round(done / total * 100) : 0) + '%';
-  byId('total').textContent = done + ' из ' + total + ' отметок';
-  byId('status').textContent = 'Показано ' + shown + ' из ' + total;
+  byId('total').textContent = t('{done} из {total} отметок', { done, total });
+  byId('status').textContent = t('Показано {shown} из {total}', { shown, total });
   byId('empty').hidden = shown !== 0;
 }
 
@@ -172,7 +176,7 @@ function followHash() {
 }
 
 chapters.forEach(createChapter);
-Object.entries(categories).forEach(([id, name]) => category.add(new Option(name, id)));
+Object.entries(categories).forEach(([id, name]) => category.add(new Option(t(name), id)));
 Object.keys(sources).forEach(key => byId('source-links').append(sourceLink(key)));
 if (matchMedia('(max-width: 790px)').matches) byId('navigation').open = false;
 search.addEventListener('input', () => refresh({ reveal: true }));

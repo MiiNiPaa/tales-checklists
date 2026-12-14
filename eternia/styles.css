@@ -31,9 +31,12 @@ summary::-webkit-details-marker { display: none; }
 .masthead-inner { min-height: 64px; display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
 .brand { display: flex; align-items: center; gap: .6rem; font-size: 1.08rem; font-weight: 650; text-decoration: none; white-space: nowrap; }
 .compass { display: grid; place-items: center; width: 30px; height: 30px; border: 1px solid #d0ab68a1; border-radius: 50%; color: var(--gold); }
-.masthead nav { display: flex; gap: clamp(.75rem, 3vw, 2rem); font-size: .92rem; }
+.masthead nav { display: flex; align-items: center; gap: clamp(.75rem, 3vw, 2rem); font-size: .92rem; }
 .masthead nav a { text-decoration-color: transparent; text-underline-offset: .25em; }
 .masthead nav a:hover { text-decoration-color: currentColor; }
+.language-switch { display: inline-flex; border: 1px solid #8398aa; border-radius: 7px; padding: 2px; font-size: .82rem; font-weight: 700; }
+.language-switch a { display: grid; min-width: 34px; min-height: 34px; place-items: center; border-radius: 4px; color: #edf2f3; text-decoration: none; }
+.language-switch a[aria-current='true'] { color: #192838; background: #f2d39b; }
 .hero {
   display: grid; align-items: center; min-height: 376px; color: white; background-color: #172a42;
   background-image: linear-gradient(90deg, #0d1c32 1%, #112139ec 21%, #13284289 48%, #13284215 77%), url('twin-worlds.jpg');
@@ -204,8 +207,8 @@ select { appearance: none; max-width: 100%; padding: .35rem 2.35rem .35rem .7rem
 }
 @media (max-width: 535px) {
   .shell { width: calc(100% - 28px); }
-  .masthead-inner { min-height: 55px; }
-  .masthead nav { gap: .7rem; font-size: .8rem; }
+  .masthead-inner { min-height: 55px; flex-wrap: wrap; gap: .25rem .65rem; padding-block: .35rem; }
+  .masthead nav { gap: .55rem; font-size: .8rem; }
   .brand { font-size: .94rem; gap: .32rem; }
   .compass { width: 23px; height: 23px; }
   .hero { min-height: 320px; background-image: linear-gradient(90deg, #0e2039f2, #10243c8a 85%), url('twin-worlds.jpg'); }

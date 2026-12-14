@@ -1,5 +1,6 @@
 import { japaneseMonsterNames } from './ps1-jp-monsters.js';
 import { skitCode } from './skit-catalog.js';
+import { language, t } from './i18n.js?v=bilingual-1';
 
 export const editionNames = {
   Remastered: 'Remastered',
@@ -59,6 +60,7 @@ const formatClassic = textFormatter(classicText);
 const formatJapanese = textFormatter(japaneseText);
 
 export function editionText(value, edition) {
+  value = t(value);
   if (edition === 'Remastered') return value;
   return edition === 'PS1-JP' ? formatJapanese(value) : formatClassic(value);
 }
@@ -89,8 +91,13 @@ export function routeInEdition(entry, edition) {
   const classicSkit = edition !== 'Remastered' && entry.skitNumber;
   const details = classicSkit ? classicSkitDetails[classicSkit] : null;
   const opening = edition === 'Remastered' ? 'Лабиринт откроется после входа в Shizel Castle, уже на первом прохождении.' : 'Загрузите сохранение после финала, чтобы открыть лабиринт.';
-  const guide = entry.id === 'nereid' ? `${opening} ${entry.guide}` : details?.guide || quest?.guide || entry.guide;
-  const title = classicSkit ? entry.title.replace(/^№\d+/, skitCode(classicSkit)) : quest?.title || entry.title;
+  const guide = entry.id === 'nereid' ? `${t(opening)} ${t(entry.guide)}` : details?.guide || quest?.guide || entry.guide;
+  let title = quest?.title || entry.title;
+  if (entry.skitNumber) {
+    const separator = entry.title.indexOf(' · ');
+    const number = classicSkit ? skitCode(classicSkit) : entry.title.slice(0, separator).replace('№', language === 'en' ? '#' : '№');
+    title = `${number} · ${t(entry.title.slice(separator + 3))}`;
+  }
   return {
     title: editionText(title, edition),
     place: editionText(entry.place, edition),
@@ -123,7 +130,7 @@ export function monsterInEdition(entry, edition) {
   }
   if (entry.id === 231) {
     note = 'Появляется рядом с Cress на Hard или выше.';
-    if (edition !== 'Remastered') note += ' Выставьте сложность до первого особого боя.';
+    if (edition !== 'Remastered') note = `${t(note)} ${t('Выставьте сложность до первого особого боя.')}`;
   }
   return {
     ...entry, name,

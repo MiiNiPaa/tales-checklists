@@ -1,8 +1,11 @@
 import { categories, worlds, sources, stages } from './data.js?v=subgoals-1';
 import { createProgress, readEdition, saveEdition, readTypeFilters, saveTypeFilters } from './progress.js?v=subgoals-1';
-import { initializeBookTabs } from './books.js';
-import { availableIn, editionNames, editionText, routeInEdition } from './editions.js';
+import { initializeBookTabs } from './books.js?v=bilingual-1';
+import { availableIn, editionNames, editionText, routeInEdition } from './editions.js?v=bilingual-1';
 import { skitCode } from './skit-catalog.js';
+import { initializeLanguage, t } from './i18n.js?v=bilingual-1';
+
+initializeLanguage();
 
 const find = id => document.getElementById(id);
 const search = find('search');
@@ -19,7 +22,7 @@ let checked = progress.read();
 function element(tag, className, content) {
   const node = document.createElement(tag);
   if (className) node.className = className;
-  if (content !== undefined) node.textContent = content;
+  if (content !== undefined) node.textContent = t(content);
   return node;
 }
 
@@ -65,7 +68,7 @@ function makeSubgoals(item, change) {
         input.checked = legacyComplete || checked.has(subgoal.id);
         if (input.checked) completed++;
       }
-      const label = `${completed}/${active.length} субцелей`;
+      const label = t('{done}/{total} субцелей', { done: completed, total: active.length });
       if (count.textContent !== label) count.textContent = label;
       return { completed, total: active.length };
     },
@@ -117,7 +120,7 @@ function makeItem(stage, item) {
   line.append(lineLabel);
   const subgoals = item.subgoals && makeSubgoals(item, change);
   if (subgoals) line.append(subgoals.details);
-  const number = item.skitNumber ? `скит ${item.skitNumber} сценка ${item.skitNumber} #${item.skitNumber} #${String(item.skitNumber).padStart(3, '0')}` : '';
+  const number = item.skitNumber ? `скит ${item.skitNumber} сценка ${item.skitNumber} skit ${item.skitNumber} #${item.skitNumber} #${String(item.skitNumber).padStart(3, '0')}` : '';
   const searchContext = [item.title, item.guide, item.place, item.deadline, stage.title, worlds[stage.world], categories[item.category], number];
   return {
     item, line, box, haystack: '', hasDeadline: false,
@@ -131,7 +134,7 @@ function makeItem(stage, item) {
       deadline.hidden = risk.hidden = !this.hasDeadline;
       box.setAttribute('aria-describedby', this.hasDeadline ? `${guide.id} ${deadline.id}` : guide.id);
       const subgoalTitles = subgoals?.setEdition(value) || [];
-      this.haystack = normalize([...searchContext, ...Object.values(localized), ...subgoalTitles].join(' '));
+      this.haystack = normalize([...searchContext, ...searchContext.map(field => t(field)), ...Object.values(localized), ...subgoalTitles].join(' '));
     },
     renderProgress() {
       const wasChecked = checked.has(item.id);
@@ -192,9 +195,9 @@ const typeControls = new Map();
 for (const [key, name] of Object.entries(categories)) {
   const label = element('label', 'type-option');
   const control = element('select');
-  control.add(new Option('Без фильтра', ''));
-  control.add(new Option('Показать', 'include'));
-  control.add(new Option('Скрыть', 'exclude'));
+  control.add(new Option(t('Без фильтра'), ''));
+  control.add(new Option(t('Показать'), 'include'));
+  control.add(new Option(t('Скрыть'), 'exclude'));
   control.value = typeFilters.get(key) || '';
   control.addEventListener('change', () => {
     if (control.value) typeFilters.set(key, control.value);
@@ -219,12 +222,12 @@ function editionMatches(item) {
 
 function render() {
   const query = normalize(search.value).trim();
-  const skitQuery = /^(?:[#№]|скит\s+|сценка\s+|([nh])[-–]?)\s*(\d{1,3})$/.exec(query);
+  const skitQuery = /^(?:[#№]|(?:скит|сценка|skit)\s+|([nh])[-–]?)\s*(\d{1,3})$/.exec(query);
   const terms = query.split(/\s+/).filter(Boolean);
   const modes = [...typeFilters.values()];
   const includeCount = modes.filter(mode => mode === 'include').length;
   const excludeCount = modes.length - includeCount;
-  find('type-summary').textContent = [includeCount && `показать ${includeCount}`, excludeCount && `скрыть ${excludeCount}`].filter(Boolean).join(' · ') || 'Все типы';
+  find('type-summary').textContent = [includeCount && t('показать {count}', { count: includeCount }), excludeCount && t('скрыть {count}', { count: excludeCount })].filter(Boolean).join(' · ') || t('Все типы');
   find('reset-types').disabled = modes.length === 0;
   let visible = 0;
   for (const { detail, count, rows, anchor, list, regularRows, skits, skitRows, skitCount } of panels) {
@@ -251,7 +254,7 @@ function render() {
     const editionSkits = skitRows.filter(row => editionMatches(row.item));
     const skitDone = editionSkits.filter(row => row.box.checked).length;
     skits.hidden = skitVisible === 0;
-    skitCount.textContent = skitVisible === editionSkits.length ? `${skitDone} / ${editionSkits.length}` : `${skitVisible} в списке`;
+    skitCount.textContent = skitVisible === editionSkits.length ? `${skitDone} / ${editionSkits.length}` : t('{count} в списке', { count: skitVisible });
     count.textContent = `${completed} / ${applicable}`;
     visible += stageVisible;
   }
@@ -260,13 +263,13 @@ function render() {
   find('progress').max = applicable.length;
   find('progress').value = done;
   find('percent').textContent = `${Math.floor(100 * done / applicable.length)}%`;
-  find('progress-count').textContent = `${done} из ${applicable.length} отмечено`;
+  find('progress-count').textContent = t('{done} из {total} отмечено', { done, total: applicable.length });
   for (const key of ['lens', 'recipe', 'skit']) {
     const subset = applicable.filter(({ item }) => key === 'skit' ? item.skitNumber : item.category === key);
     find(key + '-progress').textContent = `${subset.filter(({ box }) => box.checked).length}/${subset.length}`;
     if (key === 'skit') find('skit-progress').parentElement.hidden = subset.length === 0;
   }
-  const newStatus = `Показано ${visible} из ${applicable.length}`;
+  const newStatus = t('Показано {shown} из {total}', { shown: visible, total: applicable.length });
   if (find('status').textContent !== newStatus) find('status').textContent = newStatus;
   find('empty').hidden = visible > 0;
   route.hidden = visible === 0;
@@ -330,12 +333,12 @@ function updateEdition() {
   const value = edition.value;
   const classic = find('classic-skits');
   classic.hidden = value === 'Remastered';
-  classic.textContent = value === 'PS1-JP'
+  classic.textContent = t(value === 'PS1-JP'
     ? 'Лагерные сценки отмечены N, подсказки по Select на карте — H.'
-    : 'В этом издании доступны сюжетные подсказки по Select на карте. Лагерные разговоры есть в японской PS1.';
+    : 'В этом издании доступны сюжетные подсказки по Select на карте. Лагерные разговоры есть в японской PS1.');
   const label = value === 'Remastered' ? 'Сценки в Skit Player' : value === 'PS1-JP' ? 'Лагерные сценки и подсказки' : 'Сюжетные подсказки по Select';
   for (const { rows, skitLabel } of panels) {
-    skitLabel.textContent = label;
+    skitLabel.textContent = t(label);
     for (const row of rows) row.setEdition(value);
   }
   updateFilters();

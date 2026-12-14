@@ -1,6 +1,7 @@
 import { collectorItems, itemGroups, monsters, bookSources } from './book-catalog.js';
 import { createCatalogProgress } from './progress.js';
-import { availableIn, collectorInEdition, editionText, monsterInEdition } from './editions.js';
+import { availableIn, collectorInEdition, editionText, monsterInEdition } from './editions.js?v=bilingual-1';
+import { t } from './i18n.js?v=bilingual-1';
 
 const seen = 1;
 const scanned = 2;
@@ -10,7 +11,7 @@ const lootMask = lootBits.reduce((flags, bit) => flags | bit, 0);
 function node(tag, style, text) {
   const element = document.createElement(tag);
   if (style) element.className = style;
-  if (text) element.textContent = text;
+  if (text) element.textContent = t(text);
   return element;
 }
 
@@ -29,8 +30,8 @@ function normalized(value) {
 
 function selectControl(label, options) {
   const select = node('select');
-  select.setAttribute('aria-label', label);
-  for (const [value, title] of options) select.add(new Option(title, value));
+  select.setAttribute('aria-label', t(label));
+  for (const [value, title] of options) select.add(new Option(t(title), value));
   return select;
 }
 
@@ -39,20 +40,20 @@ function collectorRow(entry, update) {
   const description = node('span');
   description.append(node('strong', 'book-name', entry.name), node('span', 'book-meta', itemGroups[entry.group]));
   if (entry.note) description.append(node('span', 'book-meta', entry.note));
-  const { wrapper, input } = checkbox(description, `Получено · ${entry.name}`);
+  const { wrapper, input } = checkbox(description, `${t('Получено')} · ${entry.name}`);
   input.addEventListener('change', () => update(entry.id, input.checked ? () => 1 : () => 0, input));
   li.append(wrapper);
   return {
     li,
     render(flags) { input.checked = Boolean(flags); li.classList.toggle('completed', Boolean(flags)); },
-    search: normalized(`${entry.name} ${entry.alias || ''} ${itemGroups[entry.group]} ${entry.note || ''}`),
+    search: normalized(`${entry.name} ${entry.alias || ''} ${itemGroups[entry.group]} ${t(itemGroups[entry.group])} ${entry.note || ''}`),
   };
 }
 
 function monsterOptions(entry) {
   const options = [[seen, 'Встречен'], [scanned, entry.optionalScan ? 'Характеристики (если открылись)' : 'Изучен (Spectacles)']];
   for (const [index, item] of entry.loot.entries()) {
-    if (item) options.push([lootBits[index], `${index === 2 ? 'Кража' : 'Добыча'} · ${item}`]);
+    if (item) options.push([lootBits[index], `${t(index === 2 ? 'Кража' : 'Добыча')} · ${item}`]);
   }
   return options;
 }
@@ -71,7 +72,7 @@ function monsterRow(entry, update) {
   if (entry.note) li.append(node('p', 'book-meta', entry.note));
   const list = node('div', 'monster-flags');
   const fields = monsterOptions(entry).map(([bit, title]) => {
-    const { wrapper, input } = checkbox(node('span', '', title), `№${number} ${entry.name} · ${title}`);
+    const { wrapper, input } = checkbox(node('span', '', title), `№${number} ${entry.name} · ${t(title)}`);
     input.addEventListener('change', () => update(entry.id, previous => {
       if (input.checked) return previous | seen | bit;
       if (bit === seen && (previous & ~seen)) return previous;
@@ -115,7 +116,7 @@ const books = {
   },
   monsters: {
     title: 'Справочник монстров',
-    intro: edition => `В ${editionText('Monster Compendium', edition)} 256 записей, от №000 до №255. Мазет отдаёт справочник в Morle после событий в лесу.`,
+    intro: edition => t('В {book} 256 записей, от №000 до №255. Мазет отдаёт справочник в Morle после событий в лесу.', { book: editionText('Monster Compendium', edition) }),
     help: () => 'Первой встречи достаточно для записи и прогресса к титулу. Отмечайте изучение, когда в книге открылись характеристики, обычно после Spectacles. Добычу и кражу отмечайте отдельно, когда получили предмет именно от этого врага. У духов Нерейда №235 и №255 галочка характеристик добровольная. Отслеживание полного изучения обходится без неё.',
     placeholder: 'Имя, № монстра, локация или добыча',
     typeOptions: [['', 'Все монстры'], ['limited', 'Ограниченные встречи']],
@@ -166,8 +167,8 @@ function mountBook(panel, key, initialEdition) {
   const fields = node('div', 'fields');
   const search = node('input');
   search.type = 'search';
-  search.placeholder = options.placeholder;
-  search.setAttribute('aria-label', options.placeholder);
+  search.placeholder = t(options.placeholder);
+  search.setAttribute('aria-label', t(options.placeholder));
   const searchField = node('label', 'search');
   const icon = node('span', 'search-icon');
   icon.setAttribute('aria-hidden', 'true');
@@ -198,8 +199,8 @@ function mountBook(panel, key, initialEdition) {
   setEdition(initialEdition);
 
   function setEdition(edition) {
-    intro.textContent = options.intro(edition);
-    instructions.textContent = options.help(edition);
+    intro.textContent = t(options.intro(edition));
+    instructions.textContent = t(options.help(edition));
     rows = options.items.filter(entry => availableIn(entry, edition)).map(entry => {
       const localized = options.localize(entry, edition);
       return { entry: localized, ...options.row(localized, change) };
@@ -227,7 +228,7 @@ function mountBook(panel, key, initialEdition) {
       row.li.hidden = !found || !options.matchType(group.value, row.entry) || !options.matchStatus(status.value, row.entry, flags);
       if (!row.li.hidden) visible++;
     }
-    const text = `Показано ${visible} из ${rows.length}`;
+    const text = t('Показано {shown} из {total}', { shown: visible, total: rows.length });
     if (countLabel.textContent !== text) countLabel.textContent = text;
     empty.hidden = visible > 0;
     for (const { count, applicable, matches } of counters) {
