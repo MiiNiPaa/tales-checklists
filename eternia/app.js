@@ -1,9 +1,9 @@
 import { categories, worlds, sources, stages } from './data.js?v=subgoals-1';
 import { createProgress, readEdition, saveEdition, readTypeFilters, saveTypeFilters } from './progress.js?v=subgoals-1';
-import { initializeBookTabs } from './books.js?v=bilingual-1';
-import { availableIn, editionNames, editionText, routeInEdition } from './editions.js?v=bilingual-1';
+import { initializeBookTabs } from './books.js?v=header-1';
+import { availableIn, editionNames, editionText, routeInEdition } from './editions.js?v=header-1';
 import { skitCode } from './skit-catalog.js';
-import { initializeLanguage, t } from './i18n.js?v=bilingual-1';
+import { initializeLanguage, t } from './i18n.js?v=header-1';
 
 initializeLanguage();
 

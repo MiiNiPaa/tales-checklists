@@ -1,7 +1,7 @@
 import { chapters, categories, sources } from './data.js';
-import { readProgress, saveProgress } from './progress.js';
+import { readEdition, readProgress, saveEdition, saveProgress } from './progress.js?v=header-1';
 import { skits } from './skits.js';
-import { initializeLanguage, language, t } from './i18n.js?v=bilingual-1';
+import { initializeLanguage, language, t } from './i18n.js?v=header-1';
 
 initializeLanguage();
 
@@ -23,6 +23,7 @@ const chapterViews = new Map();
 const filters = { missable: false, unfinished: false };
 const search = byId('search');
 const version = byId('version');
+version.value = readEdition(document);
 const category = byId('category');
 const filterButtons = [...document.querySelectorAll('[data-toggle]')];
 const normalize = value => value.toLocaleLowerCase(language).replaceAll('ё', 'е');
@@ -180,7 +181,10 @@ Object.entries(categories).forEach(([id, name]) => category.add(new Option(t(nam
 Object.keys(sources).forEach(key => byId('source-links').append(sourceLink(key)));
 if (matchMedia('(max-width: 790px)').matches) byId('navigation').open = false;
 search.addEventListener('input', () => refresh({ reveal: true }));
-version.addEventListener('change', () => refresh({ reveal: true }));
+version.addEventListener('change', () => {
+  byId('edition-cookie-error').hidden = saveEdition(document, version.value, location.protocol === 'https:');
+  refresh({ reveal: true });
+});
 category.addEventListener('change', () => refresh({ reveal: true }));
 filterButtons.forEach(button => button.addEventListener('click', () => {
   const key = button.dataset.toggle;
@@ -190,7 +194,7 @@ filterButtons.forEach(button => button.addEventListener('click', () => {
 }));
 byId('clear').addEventListener('click', () => {
   search.value = '';
-  category.value = version.value = 'all';
+  category.value = 'all';
   filterButtons.forEach(button => {
     filters[button.dataset.toggle] = false;
     button.setAttribute('aria-pressed', 'false');

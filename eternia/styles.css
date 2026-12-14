@@ -28,12 +28,16 @@ summary::-webkit-details-marker { display: none; }
 .skip:focus { transform: none; }
 .shell { width: min(1160px, calc(100% - 80px)); margin-inline: auto; }
 .masthead { color: #edf2f3; background: var(--navy); border-bottom: 1px solid #65778755; }
-.masthead-inner { min-height: 64px; display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.masthead-inner { min-height: 64px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem 1rem; padding-block: .45rem; }
 .brand { display: flex; align-items: center; gap: .6rem; font-size: 1.08rem; font-weight: 650; text-decoration: none; white-space: nowrap; }
 .compass { display: grid; place-items: center; width: 30px; height: 30px; border: 1px solid #d0ab68a1; border-radius: 50%; color: var(--gold); }
-.masthead nav { display: flex; align-items: center; gap: clamp(.75rem, 3vw, 2rem); font-size: .92rem; }
+.masthead nav { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem clamp(.75rem, 1.6vw, 1.4rem); font-size: .92rem; }
 .masthead nav a { text-decoration-color: transparent; text-underline-offset: .25em; }
 .masthead nav a:hover { text-decoration-color: currentColor; }
+.masthead-preferences, .edition-control { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .65rem; }
+.edition-control { font-size: .92rem; font-weight: 650; }
+.edition-control select { font-weight: 500; }
+.masthead-inner > .cookie-error { flex-basis: 100%; margin: 0; }
 .language-switch { display: inline-flex; border: 1px solid #8398aa; border-radius: 7px; padding: 2px; font-size: .82rem; font-weight: 700; }
 .language-switch a { display: grid; min-width: 34px; min-height: 34px; place-items: center; border-radius: 4px; color: #edf2f3; text-decoration: none; }
 .language-switch a[aria-current='true'] { color: #192838; background: #f2d39b; }
@@ -50,10 +54,7 @@ h1, h2, p { margin-top: 0; }
 .hero p:not(.eyebrow) { max-width: 29rem; margin-bottom: 1.45rem; color: #ecf4fa; font-size: 1.08rem; }
 .hero-link { display: inline-flex; min-height: 44px; align-items: center; background: #f2d39b; border-radius: 8px; padding-inline: 1rem; color: #192838; font-weight: 700; text-decoration: none; }
 .hero-link:hover { background: #ffe3b0; }
-.edition-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin-block: 1.25rem .75rem; }
-.edition-control { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem .75rem; color: var(--ink); font-size: .92rem; font-weight: 650; }
-.edition-control select { font-weight: 500; }
-.view-tabs { display: flex; flex-wrap: wrap; align-items: stretch; gap: .35rem; border-bottom: 1px solid #cbd8d4; }
+.view-tabs { display: flex; flex-wrap: wrap; align-items: stretch; gap: .35rem; margin-top: 1.25rem; border-bottom: 1px solid #cbd8d4; }
 .view-tabs a { display: flex; align-items: center; min-height: 44px; padding: .5rem .9rem; border-bottom: 3px solid transparent; border-radius: 7px 7px 0 0; color: var(--muted); font-weight: 650; text-decoration: none; }
 .view-tabs a:hover { background: #eaf1ec; }
 .view-tabs a[aria-selected='true'] { border-bottom-color: var(--teal); color: var(--teal); background: var(--mint); }
@@ -207,7 +208,7 @@ select { appearance: none; max-width: 100%; padding: .35rem 2.35rem .35rem .7rem
 }
 @media (max-width: 535px) {
   .shell { width: calc(100% - 28px); }
-  .masthead-inner { min-height: 55px; flex-wrap: wrap; gap: .25rem .65rem; padding-block: .35rem; }
+  .masthead-inner { min-height: 55px; gap: .45rem .65rem; }
   .masthead nav { gap: .55rem; font-size: .8rem; }
   .brand { font-size: .94rem; gap: .32rem; }
   .compass { width: 23px; height: 23px; }
@@ -220,8 +221,7 @@ select { appearance: none; max-width: 100%; padding: .35rem 2.35rem .35rem .7rem
   .chapter-number { width: 31px; height: 32px; flex-basis: 31px; }
   .item-label { padding: .75rem .8rem; gap: .55rem; }
   .item-subgoals { margin-inline: calc(1.35rem + 22px) .8rem; }
-  .edition-bar { margin-block: .9rem .6rem; }
-  .view-tabs { gap: .2rem; }
+  .view-tabs { gap: .2rem; margin-top: .9rem; }
   .view-tabs a { padding: .35rem .48rem; font-size: .87rem; }
   .book-toolbar select { flex: 1 1 8.5rem; }
 }

@@ -43,15 +43,19 @@ nav small { font-variant-numeric: tabular-nums; color: var(--muted); white-space
 main { min-width: 0; padding: 2.2rem clamp(1rem, 3.8vw, 4rem) 3rem; }
 .hero { isolation: isolate; position: relative; overflow: hidden; min-height: 15rem; display: grid; align-items: center; padding: clamp(1.4rem, 4vw, 3.2rem); border: 1px solid #584957; border-radius: 1rem; background: radial-gradient(ellipse at 100% 5%, #513547, transparent 65%), linear-gradient(119deg, #22263a 15%, #2c273a 65%, #412b3d); }
 .hero-content { position: relative; z-index: 1; }
-.hero-topline { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .45rem 1rem; margin-bottom: .6rem; }
-.platform { color: var(--gold); margin: 0; font-weight: 650; font-size: .875rem; }
+.hero-topline { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .6rem 1rem; margin-bottom: 1rem; }
+.game-selection { color: var(--gold); font-size: .92rem; text-underline-offset: .22em; }
+.hero-preferences, .edition-control { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .65rem; }
+.edition-control { font-size: .92rem; font-weight: 650; }
+.edition-control select { font-weight: 500; }
+.platform { color: var(--gold); margin: 0 0 .35rem; font-weight: 650; font-size: .875rem; }
 .language-switch { display: inline-flex; border: 1px solid #a6949e; border-radius: 7px; padding: 2px; font-size: .82rem; font-weight: 700; }
 .language-switch a { display: grid; min-width: 34px; min-height: 34px; place-items: center; border-radius: 4px; color: var(--text); text-decoration: none; }
 .language-switch a:hover { text-decoration: underline; }
 .language-switch a[aria-current='true'] { color: #211e2c; background: var(--gold); }
 h1, h2 { margin: 0; }
 h1 { font: 500 clamp(2.5rem, 6.1vw, 5.2rem)/.99 Georgia, serif; letter-spacing: -.045em; text-wrap: balance; }
-.hero p:last-child { color: #e0d8e2; margin: 1rem 0 0; max-width: 32rem; line-height: 1.55; }
+.hero-description { color: #e0d8e2; margin: 1rem 0 0; max-width: 32rem; line-height: 1.55; }
 .seal { width: clamp(16rem, 29vw, 29rem); aspect-ratio: 1; position: absolute; right: -4%; top: 50%; translate: 0 -50%; border: 1px solid #d3a56d50; border-radius: 50%; display: grid; place-items: center; color: #edba8370; background: repeating-conic-gradient(from 15deg, #e8b98024 0deg .6deg, transparent .6deg 15deg); mask-image: linear-gradient(to right, transparent, #000 40%); }
 .seal::before, .seal::after, .seal i, .seal b { content: ""; position: absolute; aspect-ratio: 1; border: 1px solid #e8b98055; border-radius: 50%; }
 .seal::before { width: 87%; border-style: dashed; }

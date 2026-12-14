@@ -1,4 +1,5 @@
 const cookieNames = ['abyss_checks_v1', 'abyss_skits_v1'];
+const editionCookie = 'abyss_edition';
 const yearInSeconds = 365 * 24 * 60 * 60;
 
 function nameFor(id) {
@@ -20,6 +21,24 @@ export function readProgress(cookieJar, validIds) {
 export function saveProgress(page, completed, secure, changedId) {
   const name = nameFor(changedId);
   const value = [...completed].filter(id => nameFor(id) === name).sort().join('.');
+  return writeCookie(page, name, value, secure);
+}
+
+export function readEdition(page) {
+  try {
+    const name = editionCookie + '=';
+    const entry = page.cookie.split(';').map(part => part.trim()).find(part => part.startsWith(name));
+    const value = entry?.slice(name.length);
+    if (value === 'ps2' || value === '3ds') return value;
+  } catch { /* Keep the default when cookies are unavailable. */ }
+  return 'all';
+}
+
+export function saveEdition(page, edition, secure) {
+  return writeCookie(page, editionCookie, edition, secure);
+}
+
+function writeCookie(page, name, value, secure) {
   const entry = name + '=' + value;
   if (entry.length > 3800) return false;
   try {

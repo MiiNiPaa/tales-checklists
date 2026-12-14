@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#151927">
   <meta name="description" content="Хронологический чеклист побочных заданий и пропускаемого контента Tales of the Abyss для PS2 и Nintendo 3DS.">
   <title>Tales of the Abyss — чеклист прохождения</title>
-  <link rel="stylesheet" href="styles.css?v=bilingual-1">
-  <script type="module" src="app.js?v=bilingual-1"></script>
+  <link rel="stylesheet" href="styles.css?v=header-1">
+  <script type="module" src="app.js?v=header-1"></script>
 </head>
 <body>
   <a class="skip" href="#main">К чеклисту</a>
@@ -31,20 +31,33 @@
         <div class="seal" aria-hidden="true"><i></i><b></b><span>✧</span></div>
         <div class="hero-content">
           <div class="hero-topline">
-            <p class="platform">PlayStation 2 · Nintendo 3DS</p>
-            <span class="language-switch" role="group" aria-label="Язык">
-              <a href="?lang=ru" data-language="ru" lang="ru" hreflang="ru">RU</a>
-              <a href="?lang=en" data-language="en" lang="en" hreflang="en">EN</a>
-            </span>
+            <a class="game-selection" href="../" data-site-nav>Выбор игры</a>
+            <div class="hero-preferences">
+              <label class="edition-control" for="version">
+                <span>Редакция игры</span>
+                <span class="select">
+                  <select id="version">
+                    <option value="all">PS2 и 3DS</option>
+                    <option value="ps2">Только PS2</option>
+                    <option value="3ds">Только 3DS</option>
+                  </select>
+                </span>
+              </label>
+              <span class="language-switch" role="group" aria-label="Язык">
+                <a href="?lang=ru" data-language="ru" lang="ru" hreflang="ru">RU</a>
+                <a href="?lang=en" data-language="en" lang="en" hreflang="en">EN</a>
+              </span>
+            </div>
           </div>
+          <p class="platform">PlayStation 2 · Nintendo 3DS</p>
           <h1>Tales of the Abyss</h1>
-          <p>Хронологический чеклист побочных заданий, секретов и пропускаемого контента.</p>
+          <p class="hero-description">Хронологический чеклист побочных заданий, секретов и пропускаемого контента.</p>
+          <p class="notice" id="edition-cookie-error" role="status" hidden>Браузер заблокировал сохранение издания в cookies.</p>
         </div>
       </header>
       <section class="controls" aria-label="Поиск и фильтры">
         <div class="fields">
           <label class="search"><span aria-hidden="true">⌕</span><input type="search" id="search" aria-label="Поиск по чеклисту" placeholder="Квест, предмет или локация"></label>
-          <label class="select"><span class="visually-hidden">Редакция игры</span><select id="version"><option value="all">PS2 и 3DS</option><option value="ps2">Только PS2</option><option value="3ds">Только 3DS</option></select></label>
         </div>
         <div class="filters">
           <button class="chip" type="button" data-toggle="missable" aria-pressed="false"><i aria-hidden="true"></i>Пропускаемое</button>

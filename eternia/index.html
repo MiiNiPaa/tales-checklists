@@ -7,8 +7,8 @@
   <meta name="description" content="Хронологический чеклист побочных заданий, линз, рецептов и пропускаемого контента Tales of Eternia.">
   <title>Tales of Eternia — чеклист прохождения</title>
   <link rel="preload" as="image" href="twin-worlds.jpg">
-  <link rel="stylesheet" href="styles.css?v=bilingual-1">
-  <script type="module" src="app.js?v=bilingual-1"></script>
+  <link rel="stylesheet" href="styles.css?v=header-1">
+  <script type="module" src="app.js?v=header-1"></script>
 </head>
 <body id="top">
   <a class="skip" href="#checklist">К чеклисту</a>
@@ -16,12 +16,28 @@
     <div class="shell masthead-inner">
       <a href="#top" class="brand"><span class="compass" aria-hidden="true">✦</span> Tales of Eternia</a>
       <nav aria-label="Быстрые ссылки">
-        <a href="#checklist">Чеклист</a><a href="#sources">Источники</a>
+        <a href="../" data-site-nav>Выбор игры</a>
+        <a href="#checklist">Чеклист</a>
+        <a href="#sources">Источники</a>
+      </nav>
+      <div class="masthead-preferences">
+        <label class="edition-control" for="edition">
+          <span>Издание игры</span>
+          <select id="edition">
+            <option value="Remastered" selected>Remastered</option>
+            <option value="PSP">PSP · Европа</option>
+            <optgroup label="PlayStation (PS1)">
+              <option value="PS1">PS1 · Северная Америка</option>
+              <option value="PS1-JP">PS1 · Япония</option>
+            </optgroup>
+          </select>
+        </label>
         <span class="language-switch" role="group" aria-label="Язык">
           <a href="?lang=ru" data-language="ru" lang="ru" hreflang="ru">RU</a>
           <a href="?lang=en" data-language="en" lang="en" hreflang="en">EN</a>
         </span>
-      </nav>
+      </div>
+      <p class="cookie-error" id="edition-cookie-error" role="status" hidden>Браузер заблокировал сохранение издания в cookies.</p>
     </div>
   </header>
   <div class="hero">
@@ -33,19 +49,6 @@
     </div>
   </div>
   <main class="shell" id="checklist">
-    <div class="edition-bar">
-      <label class="edition-control" for="edition">Издание игры
-        <select id="edition">
-          <option value="Remastered" selected>Remastered</option>
-          <option value="PSP">PSP · Европа</option>
-          <optgroup label="PlayStation (PS1)">
-            <option value="PS1">PS1 · Северная Америка</option>
-            <option value="PS1-JP">PS1 · Япония</option>
-          </optgroup>
-        </select>
-      </label>
-      <p class="cookie-error" id="edition-cookie-error" role="status" hidden>Браузер заблокировал сохранение издания в cookies.</p>
-    </div>
     <nav class="view-tabs" role="tablist" aria-label="Разделы чеклиста">
       <a id="tab-route" href="#checklist" role="tab" aria-controls="route-view" aria-selected="true">Маршрут</a>
       <a id="tab-collector" href="#collector" role="tab" aria-controls="collector" aria-selected="false" tabindex="-1">Книга коллекционера</a>

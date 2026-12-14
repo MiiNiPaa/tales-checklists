@@ -3,6 +3,7 @@ export const english = {
   'Хронологический чеклист побочных заданий, линз, рецептов и пропускаемого контента Tales of Eternia.': 'A chronological Tales of Eternia checklist for side quests, lenses, recipes, and missable content.',
   'К чеклисту': 'Skip to checklist',
   'Быстрые ссылки': 'Quick links',
+  'Выбор игры': 'Game selection',
   'Чеклист': 'Checklist',
   'Источники': 'Sources',
   'Чеклист прохождения': 'Walkthrough checklist',

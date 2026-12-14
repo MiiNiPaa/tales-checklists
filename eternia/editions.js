@@ -1,6 +1,6 @@
 import { japaneseMonsterNames } from './ps1-jp-monsters.js';
 import { skitCode } from './skit-catalog.js';
-import { language, t } from './i18n.js?v=bilingual-1';
+import { language, t } from './i18n.js?v=header-1';
 
 export const editionNames = {
   Remastered: 'Remastered',

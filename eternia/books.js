@@ -1,7 +1,7 @@
 import { collectorItems, itemGroups, monsters, bookSources } from './book-catalog.js';
 import { createCatalogProgress } from './progress.js';
-import { availableIn, collectorInEdition, editionText, monsterInEdition } from './editions.js?v=bilingual-1';
-import { t } from './i18n.js?v=bilingual-1';
+import { availableIn, collectorInEdition, editionText, monsterInEdition } from './editions.js?v=header-1';
+import { t } from './i18n.js?v=header-1';
 
 const seen = 1;
 const scanned = 2;
