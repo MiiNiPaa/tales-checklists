@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f2235">
+  <meta name="description" content="Хронологический чеклист побочных заданий, линз, рецептов и пропускаемого контента Tales of Eternia.">
+  <title>Tales of Eternia — чеклист прохождения</title>
+  <link rel="preload" as="image" href="twin-worlds.jpg">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body id="top">
+  <a class="skip" href="#checklist">К чеклисту</a>
+  <header class="masthead">
+    <div class="shell masthead-inner">
+      <a href="#top" class="brand"><span class="compass" aria-hidden="true">✦</span> Tales of Eternia</a>
+      <nav aria-label="Быстрые ссылки"><a href="#checklist">Чеклист</a><a href="#sources">Источники</a></nav>
+    </div>
+  </header>
+  <div class="hero">
+    <div class="shell hero-inner">
+      <p class="eyebrow">Чеклист прохождения</p>
+      <h1>Tales of Eternia</h1>
+      <p>Побочные задания, секреты и коллекции в порядке сюжета. Отмечайте находки и проверяйте, какие события скоро станут недоступны.</p>
+      <a class="hero-link" href="#checklist">Открыть маршрут</a>
+    </div>
+  </div>
+  <main class="shell" id="checklist">
+    <div class="edition-bar">
+      <label class="edition-control" for="edition">Издание игры
+        <select id="edition">
+          <option value="Remastered" selected>Remastered</option>
+          <option value="PSP">PSP · Европа</option>
+          <optgroup label="PlayStation (PS1)">
+            <option value="PS1">PS1 · Северная Америка</option>
+            <option value="PS1-JP">PS1 · Япония</option>
+          </optgroup>
+        </select>
+      </label>
+      <p class="cookie-error" id="edition-cookie-error" role="status" hidden>Браузер заблокировал сохранение издания в cookies.</p>
+    </div>
+    <nav class="view-tabs" role="tablist" aria-label="Разделы чеклиста">
+      <a id="tab-route" href="#checklist" role="tab" aria-controls="route-view" aria-selected="true">Маршрут</a>
+      <a id="tab-collector" href="#collector" role="tab" aria-controls="collector" aria-selected="false" tabindex="-1">Книга коллекционера</a>
+      <a id="tab-monsters" href="#monsters" role="tab" aria-controls="monsters" aria-selected="false" tabindex="-1">Справочник монстров</a>
+    </nav>
+    <section class="layout" id="route-view" role="tabpanel" aria-labelledby="tab-route">
+    <aside class="sidebar" aria-label="Навигация и прогресс">
+      <section class="progress-card" aria-labelledby="progress-title">
+        <div class="progress-heading"><h2 id="progress-title">Мой прогресс</h2><strong id="percent">0%</strong></div>
+        <progress id="progress" max="1" value="0" aria-label="Мой прогресс"></progress>
+        <p id="progress-count"></p>
+        <div class="collection-progress"><span>Линзы <strong id="lens-progress"></strong></span><span>Рецепты <strong id="recipe-progress"></strong></span><span>Сценки <strong id="skit-progress"></strong></span></div>
+      </section>
+      <details class="route-card" id="route-card" open>
+        <summary>Сюжетные этапы</summary>
+        <nav id="route" aria-label="Сюжетные этапы"></nav>
+      </details>
+    </aside>
+    <div class="content">
+      <div class="main-heading"><h2>Маршрут прохождения</h2><span>Сюжетные спойлеры</span></div>
+      <section class="toolbar" aria-label="Поиск и фильтры">
+        <div class="fields">
+          <label class="search"><span class="search-icon" aria-hidden="true"></span><input id="search" type="search" placeholder="Квест, предмет или локация" aria-label="Поиск по чеклисту"></label>
+        </div>
+        <div class="filters">
+          <button id="missable" class="filter filter-missable" type="button" aria-pressed="false"><span aria-hidden="true">◷</span> Пропускаемое</button>
+          <button id="unfinished" class="filter" type="button" aria-pressed="false">Не выполнено</button>
+        </div>
+        <details class="type-filter" id="type-filter">
+          <summary>Типы контента <span id="type-summary">Все типы</span></summary>
+          <div class="type-filter-content">
+            <p id="type-help">«Показать» оставляет в списке выбранные типы. «Скрыть» убирает тип из списка.</p>
+            <div class="type-options" id="type-options" role="group" aria-label="Фильтры по типу контента" aria-describedby="type-help"></div>
+            <button class="filter" id="reset-types" type="button">Сбросить типы</button>
+          </div>
+        </details>
+        <p class="status" id="status" role="status"></p>
+        <p class="cookie-error" id="cookie-error" role="status" hidden>Браузер заблокировал запись cookies. Изменения могут потеряться после обновления страницы.</p>
+        <p class="cookie-error" id="type-cookie-error" role="status" hidden>Браузер заблокировал сохранение фильтра в cookies.</p>
+      </section>
+      <noscript>Включите JavaScript, чтобы открыть маршрут и сохранять отметки.</noscript>
+      <p class="book-intro" id="classic-skits" hidden></p>
+      <div id="chapters"></div>
+      <div class="empty" id="empty" hidden><p>По этим фильтрам ничего не найдено.</p><button class="filter" id="clear" type="button">Сбросить фильтры</button></div>
+      <footer id="sources" class="sources">
+        <h2>Источники и версии</h2>
+        <p>Выбранное издание определяет доступные события, предметы и проверенные варианты названий. Номера сценок соответствуют Skit Player в Remastered и маркировке Sound Test в классических изданиях.</p>
+        <p>Издание, отметки и выбранные типы сохраняются в cookies этого браузера.</p>
+        <ul id="source-links"></ul>
+      </footer>
+    </div>
+    </section>
+    <section class="book-view" id="collector" role="tabpanel" aria-labelledby="tab-collector" hidden></section>
+    <section class="book-view" id="monsters" role="tabpanel" aria-labelledby="tab-monsters" hidden></section>
+  </main>
+</body>
+</html>
