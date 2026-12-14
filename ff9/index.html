@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#15231f">
+  <meta name="description" content="Хронологический чеклист побочных заданий и пропускаемого контента Final Fantasy IX для PlayStation и ремастера.">
+  <title>Final Fantasy IX — чеклист прохождения</title>
+  <link rel="stylesheet" href="../abyss/styles.css?v=header-1">
+  <link rel="stylesheet" href="styles.css?v=collections-1">
+  <script type="module" src="app.js?v=collections-1"></script>
+</head>
+<body>
+  <a class="skip" href="#main">К чеклисту</a>
+  <div class="layout">
+    <aside class="sidebar" aria-label="Навигация по прохождению">
+      <a class="brand" href="#top"><span class="brand-icon" aria-hidden="true">✧</span><span>Final Fantasy IX<small>Чеклист прохождения</small></span></a>
+      <div class="progress-box">
+        <div><span>Общий прогресс</span><strong id="percent">0%</strong></div>
+        <progress id="progress" value="0" max="1" aria-label="Общий прогресс"></progress>
+        <small id="total"></small>
+      </div>
+      <details id="navigation" class="navigation" open>
+        <summary>Сюжетные этапы</summary>
+        <nav id="chapter-nav" aria-label="Сюжетные этапы"></nav>
+      </details>
+      <a class="sources-link" href="#sources">Источники</a>
+    </aside>
+
+    <main id="main">
+      <header class="hero" id="top">
+        <div class="seal" aria-hidden="true"><i></i><b></b><span>✧</span></div>
+        <div class="hero-content">
+          <div class="hero-topline">
+            <a class="game-selection" href="../" data-site-nav>Выбор игры</a>
+            <div class="hero-preferences">
+              <label class="edition-control" for="version">
+                <span>Редакция игры</span>
+                <span class="select">
+                  <select id="version">
+                    <option value="all">Все редакции</option>
+                    <option value="ps1">PlayStation</option>
+                    <option value="remaster">Ремастер</option>
+                  </select>
+                </span>
+              </label>
+              <span class="language-switch" role="group" aria-label="Язык">
+                <a href="?lang=ru" data-language="ru" lang="ru" hreflang="ru">RU</a>
+                <a href="?lang=en" data-language="en" lang="en" hreflang="en">EN</a>
+              </span>
+            </div>
+          </div>
+          <p class="platform">PlayStation · Ремастер</p>
+          <h1>Final Fantasy IX</h1>
+          <p class="hero-description">Хронологический чеклист побочных заданий, секретов и пропускаемого контента.</p>
+          <p class="notice" id="edition-cookie-error" role="status" hidden>Браузер заблокировал сохранение редакции.</p>
+        </div>
+      </header>
+      <div class="checklist-tabs" role="tablist" aria-label="Чеклисты Final Fantasy IX">
+        <a id="tab-route" href="#route" role="tab" aria-controls="route" aria-selected="true">Маршрут</a>
+        <a id="tab-blue" href="#blue-magic" role="tab" aria-controls="blue-magic" aria-selected="false" tabindex="-1">Синяя магия</a>
+        <a id="tab-choco" href="#chocographs" role="tab" aria-controls="chocographs" aria-selected="false" tabindex="-1">Чокографы</a>
+      </div>
+      <section id="route" role="tabpanel" aria-labelledby="tab-route">
+       <section class="controls" aria-label="Поиск и фильтры">
+        <div class="fields">
+          <label class="search"><span aria-hidden="true">⌕</span><input type="search" id="search" aria-label="Поиск по чеклисту" placeholder="Квест, предмет или локация"></label>
+        </div>
+        <div class="filters">
+          <button class="chip" type="button" data-toggle="missable" aria-pressed="false"><i aria-hidden="true"></i>Пропускаемое</button>
+          <button class="chip" type="button" data-toggle="unfinished" aria-pressed="false">Не выполнено</button>
+        </div>
+        <details class="type-filter" id="type-filter">
+          <summary>Категории <span id="type-summary">Все категории</span></summary>
+          <div class="type-filter-content">
+            <p id="type-help">«Показать» оставляет в списке выбранные категории. «Скрыть» исключает категорию.</p>
+            <div id="type-options" class="type-options" role="group" aria-label="Фильтры по категориям" aria-describedby="type-help"></div>
+            <button class="chip" id="reset-types" type="button">Сбросить категории</button>
+          </div>
+        </details>
+        <p id="status" class="summary-line" aria-live="polite"></p>
+       </section>
+      <noscript><p class="notice">Для отметок и фильтров нужен JavaScript.</p></noscript>
+      <div id="chapters"></div>
+      <div id="empty" class="empty" hidden><p>По этим фильтрам ничего не найдено.</p><button type="button" id="clear">Сбросить фильтры</button></div>
+      </section>
+      <section id="blue-magic" class="catalog" role="tabpanel" aria-labelledby="tab-blue" hidden></section>
+      <section id="chocographs" class="catalog" role="tabpanel" aria-labelledby="tab-choco" hidden></section>
+      <p id="cookie-error" class="notice" role="status" hidden>Браузер заблокировал сохранение отметок. Изменения действуют до перезагрузки.</p>
+      <p id="type-storage-error" class="notice" role="status" hidden>Браузер заблокировал сохранение категорий.</p>
+      <footer id="sources">
+        <h2>Источники</h2>
+        <div id="source-links"></div>
+        <p>Отметки хранятся в этом браузере. В названиях этапов и описаниях есть сюжетные спойлеры.</p>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>
