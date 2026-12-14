@@ -1,5 +1,6 @@
 import { skitStops } from './skits.js';
 import { skitsFor } from './skit-catalog.js';
+import { subgoalsFor } from './subgoals.js';
 
 export const categories = {
   quest: 'Побочные задания', scene: 'Побочные события', game: 'Мини-игры', lens: 'Линзы',
@@ -30,7 +31,7 @@ function stage(id, world, title, milestone, rows) {
     const lens = category === 'lens' ? Number(key.slice(1)) : undefined;
     return {
       id: key, category, place, title: lens ? `Lens ${String(lens).padStart(2, '0')} · ${name}` : name,
-      guide, deadline: window === 'farlos' ? farlos : window, edition, excludedEdition,
+      guide, deadline: window === 'farlos' ? farlos : window, edition, excludedEdition, subgoals: subgoalsFor(key),
     };
   });
   return { id, world, title, milestone, items: [...items, ...skitsFor(id)] };
@@ -77,7 +78,7 @@ l10|lens|Undine Stream|Дерево перед ручьём|Перед мелк�
 l11|lens|Forest of Temptation|Пять статуй|Осмотрите точку строго за средней статуей.
 l12|lens|Inferia · Royal Theater|Восточное растение|У входа в театр осмотрите растение справа.
 softcake|recipe|Inferia · Royal Theater|Softcake|Осмотрите западное растение у входа в театр.
-theater|quest|Inferia · Royal Theater|The Tale of Ultus Veigh|Посмотрите восемь актов. Цены по порядку: 10, 50, 200, 1 000, 5 000, 20 000, 100 000 и 500 000 gald. Начать можно при первом визите. За сценарием вернитесь после встреч с Black Wings.
+theater|quest|Inferia · Royal Theater|The Tale of Ultus Veigh|Начать смотреть восемь актов можно при первом визите. За сценарием вернитесь после встреч с Black Wings.
 cream-stew|recipe|Inferia · Hotel|Cream Stew|Осмотрите постамент справа на верхнем этаже гостиницы.
 hotel-east|scene|Inferia · Hotel|Гостиница · восточная комната 2F|Переночуйте в восточной комнате второго этажа.
 hotel-west|scene|Inferia · Hotel|Гостиница · западная комната 2F|Переночуйте в западной комнате второго этажа.
@@ -313,7 +314,7 @@ spicy-soup|recipe|Меню готовки|Spicy Soup|Освойте одним �
 tuna-paella|recipe|Меню готовки|Tuna Paella|Освойте одним поваром Calamari, Spicy Icy Shrimp и Astringent Sushi, затем приготовьте ещё раз.
 all-cooks|collection|Меню готовки|Кулинарные титулы шести героев|Освойте все 36 рецептов по отдельности каждым героем, чтобы открыть его кулинарный титул.
 bard|collection|Лагерь и карта мира|The Bard · 200 разговоров|Для трофея запускайте разговоры в мире через лагерь и подсказки. Подробные маршруты есть в источниках.||Remastered
-battle-titles|collection|Меню статуса|Уровни и боевые рекорды|Доведите героев до 99 уровня. Закройте 100 ударов в одном комбо, победу быстрее секунды, 10 млн gald и 100 повторов боя в Remastered.
+battle-titles|collection|Меню статуса|Уровни и боевые рекорды|Сверяйте уровни шести героев и рекорды боя в меню статуса.
 extreme-clear|combat|Shizel Castle|Финал на Extreme или выше|Для достижения Remastered выставьте нужную сложность перед последним боем и победите.||Remastered
 new-game-plus|collection|Главное меню|New Game+ и Unknown|Загрузите сохранение после финала. В актуальном Remastered можно выбрать перенос линз, рецептов, справочников, титулов и других данных. На новом круге можно добрать ранние события и пройти маршрут на время.||Remastered
 `),

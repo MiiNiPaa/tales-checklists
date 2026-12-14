@@ -1,7 +1,7 @@
 import { categories, worlds, sources, stages } from './data.js';
 import { createProgress, readEdition, saveEdition, readTypeFilters, saveTypeFilters } from './progress.js';
 import { initializeBookTabs } from './books.js';
-import { availableIn, editionNames, routeInEdition } from './editions.js';
+import { availableIn, editionNames, editionText, routeInEdition } from './editions.js';
 import { skitCode } from './skit-catalog.js';
 
 const find = id => document.getElementById(id);
@@ -27,6 +27,51 @@ function normalize(value) {
   return value.toLowerCase().replaceAll('ё', 'е').replace(/[’‘]/g, "'");
 }
 
+function makeSubgoals(item, change) {
+  const details = element('details', 'item-subgoals');
+  const summary = element('summary', 'subgoals-summary');
+  const count = element('span');
+  summary.setAttribute('aria-describedby', 'title-' + item.id);
+  summary.append(count);
+  const list = element('ul', 'subgoal-list');
+  const rows = item.subgoals.map(subgoal => {
+    const li = element('li');
+    const label = element('label', 'subgoal-label');
+    const input = element('input', 'check');
+    input.type = 'checkbox';
+    input.setAttribute('aria-describedby', 'title-' + item.id);
+    input.addEventListener('change', () => change([[subgoal.id, input.checked]]));
+    const text = element('span');
+    label.append(input, text);
+    li.append(label);
+    return { subgoal, li, input, text };
+  });
+  details.append(summary, list);
+  let active = [];
+  return {
+    details,
+    setEdition(value) {
+      active = rows.filter(({ subgoal }) => availableIn(subgoal, value));
+      for (const { subgoal, text } of active) {
+        text.textContent = editionText(subgoal.title, value);
+      }
+      list.replaceChildren(...active.map(row => row.li));
+      details.hidden = active.length === 0;
+      return active.flatMap(({ subgoal, text }) => [text.textContent, subgoal.title]);
+    },
+    render(legacyComplete) {
+      let completed = 0;
+      for (const { subgoal, input } of active) {
+        input.checked = legacyComplete || checked.has(subgoal.id);
+        if (input.checked) completed++;
+      }
+      const label = `${completed}/${active.length} субцелей`;
+      if (count.textContent !== label) count.textContent = label;
+      return { completed, total: active.length };
+    },
+  };
+}
+
 function makeItem(stage, item) {
   const line = element('li', 'item');
   const lineLabel = element('label', 'item-label');
@@ -35,11 +80,24 @@ function makeItem(stage, item) {
   title.id = 'title-' + item.id;
   box.type = 'checkbox';
   box.setAttribute('aria-labelledby', title.id);
-  box.addEventListener('change', () => {
-    find('cookie-error').hidden = progress.save(stage.id, item.id, box.checked);
+  function change(updates) {
+    find('cookie-error').hidden = progress.update(stage.id, completed => {
+      if (item.subgoals && completed.delete(item.id)) {
+        // Materialize a completed goal saved before it had individual subgoals.
+        for (const subgoal of item.subgoals) completed.add(subgoal.id);
+      }
+      for (const [id, done] of updates) {
+        if (done) completed.add(id);
+        else completed.delete(id);
+      }
+    });
     checked = progress.read();
     render();
     if (line.hidden && pressed(unfinished)) focusNextItem(stage.id, item.id);
+  }
+  box.addEventListener('change', () => {
+    const active = item.subgoals?.filter(editionMatches) || [item];
+    change(active.map(entry => [entry.id, box.checked]));
   });
   const body = element('span', 'item-body');
   const heading = element('span', 'item-heading');
@@ -57,6 +115,8 @@ function makeItem(stage, item) {
   body.append(deadline);
   lineLabel.append(box, body);
   line.append(lineLabel);
+  const subgoals = item.subgoals && makeSubgoals(item, change);
+  if (subgoals) line.append(subgoals.details);
   const number = item.skitNumber ? `скит ${item.skitNumber} сценка ${item.skitNumber} #${item.skitNumber} #${String(item.skitNumber).padStart(3, '0')}` : '';
   const searchContext = [item.title, item.guide, item.place, item.deadline, stage.title, worlds[stage.world], categories[item.category], number];
   return {
@@ -70,7 +130,15 @@ function makeItem(stage, item) {
       deadline.textContent = localized.deadline;
       deadline.hidden = risk.hidden = !this.hasDeadline;
       box.setAttribute('aria-describedby', this.hasDeadline ? `${guide.id} ${deadline.id}` : guide.id);
-      this.haystack = normalize([...searchContext, ...Object.values(localized)].join(' '));
+      const subgoalTitles = subgoals?.setEdition(value) || [];
+      this.haystack = normalize([...searchContext, ...Object.values(localized), ...subgoalTitles].join(' '));
+    },
+    renderProgress() {
+      const wasChecked = checked.has(item.id);
+      const parts = subgoals?.render(wasChecked);
+      box.checked = parts ? parts.total > 0 && parts.completed === parts.total : wasChecked;
+      box.indeterminate = Boolean(parts && parts.completed > 0 && !box.checked);
+      line.classList.toggle('done', box.checked);
     },
   };
 }
@@ -117,7 +185,7 @@ function makeStage(stage, index) {
 
 const compact = matchMedia('(max-width: 800px)');
 const panels = stages.map(makeStage);
-const allItems = stages.flatMap(stage => stage.items);
+const allRows = panels.flatMap(panel => panel.rows);
 const pressed = button => button.getAttribute('aria-pressed') === 'true';
 
 const typeControls = new Map();
@@ -163,14 +231,13 @@ function render() {
     let stageVisible = 0;
     let applicable = 0;
     let completed = 0;
-    for (const { item, box, line, haystack, hasDeadline } of rows) {
+    for (const { item, box, line, haystack, hasDeadline, renderProgress } of rows) {
       const compatible = editionMatches(item);
       const mode = typeFilters.get(item.category);
       const matches = skitQuery
         ? item.skitNumber === Number(skitQuery[2]) && (!skitQuery[1] || skitCode(item.skitNumber).toLowerCase().startsWith(skitQuery[1]))
         : terms.every(term => haystack.includes(term));
-      box.checked = checked.has(item.id);
-      line.classList.toggle('done', box.checked);
+      renderProgress();
       line.hidden = !compatible || (pressed(missable) && !hasDeadline) || (pressed(unfinished) && box.checked)
         || mode === 'exclude' || (includeCount > 0 && mode !== 'include') || !matches;
       if (compatible) applicable++;
@@ -188,15 +255,15 @@ function render() {
     count.textContent = `${completed} / ${applicable}`;
     visible += stageVisible;
   }
-  const applicable = allItems.filter(editionMatches);
-  const done = applicable.filter(item => checked.has(item.id)).length;
+  const applicable = allRows.filter(({ item }) => editionMatches(item));
+  const done = applicable.filter(({ box }) => box.checked).length;
   find('progress').max = applicable.length;
   find('progress').value = done;
   find('percent').textContent = `${Math.floor(100 * done / applicable.length)}%`;
   find('progress-count').textContent = `${done} из ${applicable.length} отмечено`;
   for (const key of ['lens', 'recipe', 'skit']) {
-    const subset = applicable.filter(item => key === 'skit' ? item.skitNumber : item.category === key);
-    find(key + '-progress').textContent = `${subset.filter(item => checked.has(item.id)).length}/${subset.length}`;
+    const subset = applicable.filter(({ item }) => key === 'skit' ? item.skitNumber : item.category === key);
+    find(key + '-progress').textContent = `${subset.filter(({ box }) => box.checked).length}/${subset.length}`;
     if (key === 'skit') find('skit-progress').parentElement.hidden = subset.length === 0;
   }
   const newStatus = `Показано ${visible} из ${applicable.length}`;

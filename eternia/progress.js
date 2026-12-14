@@ -76,7 +76,9 @@ export function createCatalogProgress(page, catalog, entries, secure) {
 }
 
 export function createProgress(page, stages, secure) {
-  const groups = new Map(stages.map(stage => [stage.id, new Set(stage.items.map(item => item.id))]));
+  const groups = new Map(stages.map(stage => [stage.id, new Set(stage.items.flatMap(item => [
+    item.id, ...(item.subgoals || []).map(subgoal => subgoal.id),
+  ]))]));
   const snapshots = new Map();
   const unsaved = new Set();
 
@@ -95,15 +97,16 @@ export function createProgress(page, stages, secure) {
     return completed;
   }
 
-  function save(group, id, checked) {
-    if (!groups.get(group)?.has(id)) return false;
+  function update(group, change) {
+    const valid = groups.get(group);
+    if (!valid) return false;
     read();
     const updated = new Set(snapshots.get(group));
-    if (checked) updated.add(id);
-    else updated.delete(id);
-    snapshots.set(group, [...updated]);
+    change(updated);
+    const completed = [...updated].filter(id => valid.has(id));
+    snapshots.set(group, completed);
     const name = prefix + group;
-    const value = [...updated].sort().join('.');
+    const value = completed.sort().join('.');
     try {
       if (name.length + value.length + 1 > 3800) throw new RangeError('Cookie exceeds the supported size');
       if (!writeCookie(page, name, value, secure)) throw new Error('Cookie unavailable');
@@ -114,5 +117,5 @@ export function createProgress(page, stages, secure) {
     return unsaved.size === 0;
   }
 
-  return { read, save };
+  return { read, update };
 }
