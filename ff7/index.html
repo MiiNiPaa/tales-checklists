@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102326">
+  <meta name="description" content="Хронологический чеклист побочных заданий, коллекций и пропускаемого контента оригинальной Final Fantasy VII.">
+  <title>Final Fantasy VII — чеклист прохождения</title>
+  <link rel="stylesheet" href="../abyss/styles.css?v=header-1">
+  <link rel="stylesheet" href="../ff9/styles.css?v=collections-1">
+  <link rel="stylesheet" href="styles.css?v=1">
+  <script type="module" src="app.js?v=1"></script>
+</head>
+<body>
+  <a class="skip" href="#main">К чеклисту</a>
+  <div class="layout">
+    <aside class="sidebar" aria-label="Навигация по прохождению">
+      <a class="brand" href="#top"><span class="brand-icon" aria-hidden="true">VII</span><span>Final Fantasy VII<small>Чеклист прохождения</small></span></a>
+      <div class="progress-box">
+        <div><span>Прогресс маршрута</span><strong id="percent">0%</strong></div>
+        <progress id="progress" value="0" max="1" aria-label="Прогресс маршрута"></progress>
+        <small id="total"></small>
+      </div>
+      <details id="navigation" class="navigation" open>
+        <summary>Сюжетные этапы</summary>
+        <nav id="chapter-nav" aria-label="Сюжетные этапы"></nav>
+      </details>
+      <a class="sources-link" href="#sources">Источники</a>
+    </aside>
+    <main id="main">
+      <header class="hero" id="top">
+        <div class="hero-content">
+          <div class="hero-topline">
+            <a class="game-selection" href="../" data-site-nav>Выбор игры</a>
+            <div class="hero-preferences">
+              <label class="edition-control" for="version"><span>Издание</span><span class="select"><select id="version"></select></span></label>
+              <span class="language-switch" role="group" aria-label="Язык">
+                <a href="?lang=ru" data-language="ru" lang="ru" hreflang="ru">RU</a>
+                <a href="?lang=en" data-language="en" lang="en" hreflang="en">EN</a>
+              </span>
+            </div>
+          </div>
+          <p class="platform">Оригинальная игра 1997 года</p>
+          <h1>Final Fantasy VII</h1>
+          <p class="hero-description">Побочные задания, секреты и пропускаемый контент по трём дискам оригинальной игры.</p>
+        </div>
+      </header>
+      <div class="checklist-tabs" role="tablist" aria-label="Чеклисты Final Fantasy VII">
+        <a id="tab-route" href="#route" role="tab" aria-controls="route" aria-selected="true">Маршрут</a>
+        <a id="tab-skill" href="#enemy-skill" role="tab" aria-controls="enemy-skill" aria-selected="false" tabindex="-1">Enemy Skill</a>
+        <a id="tab-collections" href="#collections" role="tab" aria-controls="collections" aria-selected="false" tabindex="-1">Коллекции</a>
+      </div>
+      <section id="route" role="tabpanel" aria-labelledby="tab-route">
+        <section class="controls" aria-label="Поиск и фильтры">
+          <div class="fields">
+            <label class="search"><span aria-hidden="true">⌕</span><input type="search" id="search" aria-label="Поиск по маршруту" placeholder="Квест, предмет или локация"></label>
+          </div>
+          <div class="filters">
+            <button class="chip" type="button" id="missable" aria-pressed="false"><i aria-hidden="true"></i>Пропускаемое</button>
+            <button class="chip" type="button" id="unfinished" aria-pressed="false">Не выполнено</button>
+          </div>
+          <details class="type-filter" id="type-filter">
+            <summary>Категории <span id="type-summary"></span></summary>
+            <div class="type-filter-content">
+              <p id="type-help">«Показать» оставляет выбранные категории. «Скрыть» исключает категорию.</p>
+              <div id="type-options" class="type-options" role="group" aria-label="Фильтры по категориям" aria-describedby="type-help"></div>
+              <button class="chip" id="reset-types" type="button">Сбросить категории</button>
+            </div>
+          </details>
+          <p id="status" class="summary-line" aria-live="polite"></p>
+        </section>
+        <noscript><p class="notice">Для отметок и фильтров нужен JavaScript.</p></noscript>
+        <div id="chapters"></div>
+        <div id="empty" class="empty" hidden><p>По этим фильтрам ничего не найдено.</p><button type="button" id="clear">Сбросить фильтры</button></div>
+      </section>
+      <section id="enemy-skill" class="catalog" role="tabpanel" aria-labelledby="tab-skill" hidden></section>
+      <section id="collections" class="catalog" role="tabpanel" aria-labelledby="tab-collections" hidden></section>
+      <p id="storage-error" class="notice" role="status" hidden>Браузер заблокировал сохранение. Изменения действуют до перезагрузки.</p>
+      <footer id="sources">
+        <h2>Источники</h2>
+        <div id="source-links"></div>
+        <p>Маршрут рассчитан на западные издания PlayStation, японское International и их порты. В описаниях есть сюжетные спойлеры.</p>
+        <p>Отметки сохраняются в этом браузере и общие для русского и английского интерфейса.</p>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>
