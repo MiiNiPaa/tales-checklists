@@ -3,7 +3,7 @@ import { buildAcquisition } from './item-acquisition.js?v=items-1';
 import { createCatalogProgress } from './progress.js?v=items-1';
 import { bindFilters, normalize as normalized } from '../checklist-ui.js?v=shared-1';
 import { availableIn, collectorInEdition, editionText, monsterInEdition } from './editions.js?v=items-1';
-import { t } from './i18n.js?v=items-1';
+import { t } from './i18n.js?v=items-2';
 
 const seen = 1;
 const scanned = 2;
@@ -42,7 +42,7 @@ function collectorRow(entry, update) {
   li.append(wrapper);
   if (entry.acquisition.length) {
     const details = node('details', 'book-acquisition');
-    details.append(node('summary', '', 'Где получить'));
+    details.append(node('summary', '', 'Как получить'));
     const methods = node('dl');
     for (const [label, locations] of entry.acquisition) {
       const group = node('div');

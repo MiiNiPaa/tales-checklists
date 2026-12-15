@@ -1,12 +1,12 @@
 import { categories, worlds, sources, stages } from './data.js?v=items-1';
 import { categoryKey, checkPrefix, collectorPrefix, createProgress, editionKey } from './progress.js?v=items-1';
-import { initializeBooks } from './books.js?v=items-1';
+import { initializeBooks } from './books.js?v=items-2';
 import { read, write, setCheckbox } from '../checklist-storage.js?v=shared-1';
 import { bindFilters, byId as find, categoryFilter, checklistTabs, element as node, normalize, pressed } from '../checklist-ui.js?v=shared-1';
 import { mountCatalog } from '../checklist-catalog.js?v=shared-1';
 import { availableIn, editionNames, editionText, routeInEdition } from './editions.js?v=items-1';
 import { skitCode } from './skit-catalog.js';
-import { initializeLanguage, t } from './i18n.js?v=items-1';
+import { initializeLanguage, t } from './i18n.js?v=items-2';
 
 initializeLanguage();
 

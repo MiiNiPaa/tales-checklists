@@ -72,18 +72,19 @@ h1, h2, p { margin-top: 0; }
 .book-name { margin: 0; font-weight: 700; font-size: 1rem; }
 .monster-number { color: var(--teal); font-size: .9rem; font-variant-numeric: tabular-nums; }
 .book-meta { display: block; margin: .18rem 0 0; color: var(--muted); font-size: .9rem; }
-.book-acquisition { margin: .35rem 0 0 1.8rem; }
-.book-acquisition summary { display: flex; align-items: center; gap: .4rem; width: fit-content; min-height: 36px; color: var(--teal); font-size: .9rem; font-weight: 650; }
-.book-acquisition summary::after { content: '▾'; }
-.book-acquisition[open] summary::after { content: '▴'; }
-.book-acquisition dl { display: grid; gap: .6rem; margin: .3rem 0 .2rem; font-size: .9rem; overflow-wrap: anywhere; }
+.book-acquisition { margin: 0 .85rem .72rem; }
+.book-acquisition summary { display: flex; align-items: center; justify-content: space-between; gap: .5rem; min-height: 44px; padding: .4rem .75rem; border: 1px solid #aac8bd; border-radius: 7px; color: var(--teal); background: var(--mint); font-size: .9rem; font-weight: 700; }
+.book-acquisition summary:hover { background: #deeee7; }
+.book-acquisition summary::after { content: ''; width: .42rem; height: .42rem; flex: 0 0 .42rem; border-right: 2px solid; border-bottom: 2px solid; rotate: 45deg; translate: 0 -.12rem; }
+.book-acquisition[open] summary::after { rotate: 225deg; translate: 0 .12rem; }
+.book-acquisition dl { display: grid; gap: .6rem; margin: .6rem .25rem .15rem; font-size: .9rem; overflow-wrap: anywhere; }
 .book-acquisition dt { font-weight: 700; }
 .book-acquisition dd { margin: .1rem 0 0; }
 .book-acquisition ul { margin: 0; padding-inline-start: 1.1rem; }
-.collector-list { grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr)); }
+.collector-list { grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr)); align-items: start; }
 .collector-list .book-row { padding: 0; }
 .collector-list label, .monster-flags label { display: flex; gap: .55rem; align-items: flex-start; cursor: pointer; }
-.collector-list label { height: 100%; padding: .72rem .85rem; }
+.collector-list label { padding: .72rem .85rem .58rem; }
 .book-check { width: 1.13rem; height: 1.13rem; flex: 0 0 1.13rem; margin: .19rem 0 0; accent-color: var(--teal); }
 .monster-flags { display: flex; align-items: flex-start; flex-wrap: wrap; gap: .45rem .55rem; margin-top: .55rem; }
 .monster-flags label { min-height: 36px; padding: .25rem .55rem; border: 1px solid var(--line); border-radius: 6px; font-size: .9rem; overflow-wrap: anywhere; }

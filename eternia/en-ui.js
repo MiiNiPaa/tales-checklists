@@ -58,7 +58,7 @@ export const english = {
   'Найти': 'Find',
   'Купить': 'Buy',
   'Украсть': 'Steal',
-  'Где получить': 'Where to get it',
+  'Как получить': 'How to get it',
   'Преобразовать {item} с помощью Rune Bottle': 'Use a Rune Bottle on {item}',
   'Сундук на юго-западном ответвлении Morle Backwoods.': 'Chest on the southwest branch of Morle Backwoods.',
   'Сундук к северу от ответвления со свистком в Morle Backwoods.': 'Chest north of the branch with the whistle in Morle Backwoods.',

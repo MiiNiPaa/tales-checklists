@@ -1,5 +1,5 @@
 import { english as content } from './en-data.js?v=bilingual-1';
-import { english as interfaceText } from './en-ui.js?v=items-1';
+import { english as interfaceText } from './en-ui.js?v=items-2';
 import { createTranslator, initializeSiteLanguage, language } from '../site-language.js?v=shared-1';
 
 export { language };
