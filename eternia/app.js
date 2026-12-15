@@ -1,12 +1,12 @@
-import { categories, worlds, sources, stages } from './data.js?v=subgoals-1';
-import { categoryKey, checkPrefix, createProgress, editionKey } from './progress.js?v=shared-1';
-import { initializeBooks } from './books.js?v=shared-1';
+import { categories, worlds, sources, stages } from './data.js?v=items-1';
+import { categoryKey, checkPrefix, collectorPrefix, createProgress, editionKey } from './progress.js?v=items-1';
+import { initializeBooks } from './books.js?v=items-1';
 import { read, write, setCheckbox } from '../checklist-storage.js?v=shared-1';
 import { bindFilters, byId as find, categoryFilter, checklistTabs, element as node, normalize, pressed } from '../checklist-ui.js?v=shared-1';
 import { mountCatalog } from '../checklist-catalog.js?v=shared-1';
-import { availableIn, editionNames, editionText, routeInEdition } from './editions.js?v=shared-1';
+import { availableIn, editionNames, editionText, routeInEdition } from './editions.js?v=items-1';
 import { skitCode } from './skit-catalog.js';
-import { initializeLanguage, t } from './i18n.js?v=shared-1';
+import { initializeLanguage, t } from './i18n.js?v=items-1';
 
 initializeLanguage();
 
@@ -285,7 +285,7 @@ function restoreEdition() {
 }
 
 restoreEdition();
-const books = initializeBooks(edition.value);
+const books = initializeBooks(edition.value, refreshProgress);
 const tabs = checklistTabs(document.querySelector('.view-tabs'));
 const skitSource = value => value === 'Remastered' ? sources[4][1] : sources[6][1];
 const skitList = mountCatalog(find('skits'), {
@@ -362,7 +362,7 @@ addEventListener('storage', event => {
     skitList.setEdition();
     updateEdition();
   }
-  if (event.key === null || event.key?.startsWith(checkPrefix)) refreshProgress();
+  if (event.key === null || event.key?.startsWith(checkPrefix) || event.key?.startsWith(collectorPrefix)) refreshProgress();
 });
 addEventListener('hashchange', followHash);
 

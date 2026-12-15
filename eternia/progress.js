@@ -3,6 +3,22 @@ import { migrateCookies, read, write } from '../checklist-storage.js?v=shared-1'
 export const editionKey = 'eternia:edition';
 export const categoryKey = 'eternia:categories';
 export const checkPrefix = 'eternia:check:';
+export const collectorPrefix = 'eternia:collector:';
+const sharedItems = { 'tim-perfume': 307, 'hand-fan': 329, watercloud: 242 };
+const retiredItemChecks = new Map([
+  [14, ['morle-whistle']], [220, ['sylph-ring']],
+  [229, ['resume-ring']], [303, ['bush-baby']], [305, ['vase']], [315, ['firewood-bug']],
+  [316, ['goat-horn']], [317, ['gold-choker']], [327, ['snow-tomato']],
+  [304, ['button']], [340, ['collector-book']], [341, ['darkness']], [347, ['aifread-tomb']],
+  [350, ['monster-book']], [351, ['morle-earring']], [352, ['sd']], [20, ['deck-brush']],
+  [307, ['tim-perfume']], [329, ['balloons-advanced:fan', 'balloons-advanced']],
+]);
+
+function collectorValue(id) {
+  const saved = read(collectorPrefix + id);
+  if (saved !== null) return Number(saved);
+  return Number(retiredItemChecks.get(id)?.some(check => read(checkPrefix + check) === '1') || false);
+}
 
 export function createProgress(stages, categories) {
   const groups = new Map(stages.map(stage => [stage.id, new Set(stage.items.flatMap(item => [
@@ -25,7 +41,9 @@ export function createProgress(stages, categories) {
   });
 
   function readGroup(ids) {
-    return new Set([...ids].filter(id => read(checkPrefix + id) === '1'));
+    return new Set([...ids].filter(id => Object.hasOwn(sharedItems, id)
+      ? collectorValue(sharedItems[id]) === 1
+      : read(checkPrefix + id) === '1'));
   }
 
   return {
@@ -37,7 +55,8 @@ export function createProgress(stages, categories) {
       change(updated);
       let saved = true;
       for (const id of ids) {
-        if (previous.has(id) !== updated.has(id) && !write(checkPrefix + id, updated.has(id) ? '1' : '0')) saved = false;
+        const key = Object.hasOwn(sharedItems, id) ? collectorPrefix + sharedItems[id] : checkPrefix + id;
+        if (previous.has(id) !== updated.has(id) && !write(key, updated.has(id) ? '1' : '0')) saved = false;
       }
       return saved;
     },
@@ -58,7 +77,7 @@ export function createCatalogProgress(catalog, entries) {
     return restored;
   });
 
-  const flagsFor = id => Number(read(prefix + id)) & masks.get(id);
+  const flagsFor = id => (catalog === 'collector' ? collectorValue(id) : Number(read(prefix + id))) & masks.get(id);
   return {
     read() {
       const values = new Map();

@@ -72,6 +72,14 @@ h1, h2, p { margin-top: 0; }
 .book-name { margin: 0; font-weight: 700; font-size: 1rem; }
 .monster-number { color: var(--teal); font-size: .9rem; font-variant-numeric: tabular-nums; }
 .book-meta { display: block; margin: .18rem 0 0; color: var(--muted); font-size: .9rem; }
+.book-acquisition { margin: .35rem 0 0 1.8rem; }
+.book-acquisition summary { display: flex; align-items: center; gap: .4rem; width: fit-content; min-height: 36px; color: var(--teal); font-size: .9rem; font-weight: 650; }
+.book-acquisition summary::after { content: '▾'; }
+.book-acquisition[open] summary::after { content: '▴'; }
+.book-acquisition dl { display: grid; gap: .6rem; margin: .3rem 0 .2rem; font-size: .9rem; overflow-wrap: anywhere; }
+.book-acquisition dt { font-weight: 700; }
+.book-acquisition dd { margin: .1rem 0 0; }
+.book-acquisition ul { margin: 0; padding-inline-start: 1.1rem; }
 .collector-list { grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr)); }
 .collector-list .book-row { padding: 0; }
 .collector-list label, .monster-flags label { display: flex; gap: .55rem; align-items: flex-start; cursor: pointer; }

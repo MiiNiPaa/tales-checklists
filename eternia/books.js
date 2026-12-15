@@ -1,8 +1,9 @@
-import { collectorItems, itemGroups, monsters, bookSources } from './book-catalog.js';
-import { createCatalogProgress } from './progress.js?v=shared-1';
+import { collectorItems, itemGroups, monsters, bookSources } from './book-catalog.js?v=items-1';
+import { buildAcquisition } from './item-acquisition.js?v=items-1';
+import { createCatalogProgress } from './progress.js?v=items-1';
 import { bindFilters, normalize as normalized } from '../checklist-ui.js?v=shared-1';
-import { availableIn, collectorInEdition, editionText, monsterInEdition } from './editions.js?v=shared-1';
-import { t } from './i18n.js?v=shared-1';
+import { availableIn, collectorInEdition, editionText, monsterInEdition } from './editions.js?v=items-1';
+import { t } from './i18n.js?v=items-1';
 
 const seen = 1;
 const scanned = 2;
@@ -36,14 +37,30 @@ function collectorRow(entry, update) {
   const li = node('li', 'book-row');
   const description = node('span');
   description.append(node('strong', 'book-name', entry.name), node('span', 'book-meta', itemGroups[entry.group]));
-  if (entry.note) description.append(node('span', 'book-meta', entry.note));
   const { wrapper, input } = checkbox(description, `${t('Получено')} · ${entry.name}`);
   input.addEventListener('change', () => update(entry.id, input.checked ? () => 1 : () => 0, input));
   li.append(wrapper);
+  if (entry.acquisition.length) {
+    const details = node('details', 'book-acquisition');
+    details.append(node('summary', '', 'Где получить'));
+    const methods = node('dl');
+    for (const [label, locations] of entry.acquisition) {
+      const group = node('div');
+      const definition = node('dd');
+      const list = node('ul');
+      for (const location of locations) list.append(node('li', '', location));
+      definition.append(list);
+      group.append(node('dt', '', label), definition);
+      methods.append(group);
+    }
+    details.append(methods);
+    li.append(details);
+  }
   return {
     li,
     render(flags) { input.checked = Boolean(flags); li.classList.toggle('completed', Boolean(flags)); },
-    search: normalized(`${entry.name} ${entry.alias || ''} ${itemGroups[entry.group]} ${t(itemGroups[entry.group])} ${entry.note || ''}`),
+    search: normalized([entry.name, entry.alias, itemGroups[entry.group], t(itemGroups[entry.group]),
+      ...entry.acquisition.flatMap(([label, locations]) => [label, t(label), ...locations])].join(' ')),
   };
 }
 
@@ -104,7 +121,13 @@ const books = {
     typeOptions: [['', 'Все категории'], ...groups],
     statusOptions: [['', 'Вся коллекция'], ['missing', 'Не получено'], ['complete', 'Получено']],
     items: collectorItems.map(entry => ({ ...entry, mask: 1 })),
-    localize: collectorInEdition,
+    localizeFor(edition) {
+      const acquisition = buildAcquisition(edition);
+      return entry => {
+        const localized = collectorInEdition(entry, edition);
+        return { ...localized, acquisition: acquisition(localized) };
+      };
+    },
     matchType: (type, entry) => !type || entry.group === type,
     matchStatus: (status, _entry, flags) => !status || (status === 'complete' ? Boolean(flags) : !flags),
     stats: [['Получено', () => true, (_entry, flags) => Boolean(flags)]],
@@ -142,7 +165,7 @@ const books = {
   },
 };
 
-function mountBook(panel, key, initialEdition) {
+function mountBook(panel, key, initialEdition, onCollectorChange) {
   const options = books[key];
   const progress = createCatalogProgress(key, options.items);
   let values = progress.read();
@@ -201,8 +224,9 @@ function mountBook(panel, key, initialEdition) {
   function setEdition(edition) {
     intro.textContent = t(options.intro(edition));
     instructions.textContent = t(options.help(edition));
+    const localize = options.localizeFor?.(edition) || (entry => options.localize(entry, edition));
     rows = options.items.filter(entry => availableIn(entry, edition)).map(entry => {
-      const localized = options.localize(entry, edition);
+      const localized = localize(entry);
       return { entry: localized, ...options.row(localized, change) };
     });
     list.replaceChildren(...rows.map(row => row.li));
@@ -213,6 +237,7 @@ function mountBook(panel, key, initialEdition) {
     warning.hidden = progress.update(id, transform);
     values = progress.read();
     render();
+    if (key === 'collector') onCollectorChange();
     if (input.closest('li').hidden) search.focus({ preventScroll: true });
   }
 
@@ -245,13 +270,13 @@ function mountBook(panel, key, initialEdition) {
   return { refresh, setEdition };
 }
 
-export function initializeBooks(initialEdition) {
+export function initializeBooks(initialEdition, onCollectorChange) {
   const mounted = new Map();
   let edition = initialEdition;
   return {
     open(id) {
       if (!Object.hasOwn(books, id)) return;
-      if (!mounted.has(id)) mounted.set(id, mountBook(document.getElementById(id), id, edition));
+      if (!mounted.has(id)) mounted.set(id, mountBook(document.getElementById(id), id, edition, onCollectorChange));
       else mounted.get(id).refresh();
     },
     setEdition(value) {
